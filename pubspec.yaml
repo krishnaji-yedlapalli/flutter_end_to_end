@@ -84,6 +84,7 @@ dependencies:
 
   # Plugins
   flutter_soloud: ^5.2.3
+  flutter_tts: ^4.2.1
   fluttertoast: ^10.0.2
   dio:
   dio_cache_interceptor: ^3.5.0

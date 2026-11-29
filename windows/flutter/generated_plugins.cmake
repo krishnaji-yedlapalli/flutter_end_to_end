@@ -8,6 +8,7 @@ list(APPEND FLUTTER_PLUGIN_LIST
   firebase_core
   flutter_lite_camera
   flutter_secure_storage_windows
+  flutter_tts
   url_launcher_windows
 )
 
