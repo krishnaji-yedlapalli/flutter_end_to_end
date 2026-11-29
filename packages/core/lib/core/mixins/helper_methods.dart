@@ -5,8 +5,8 @@ mixin HelperMethods {
   static const _uuid = Uuid();
 
   static K? enumFromString<K>(Iterable<K> values, String value) {
-    return values
-        .firstWhere((type) => type.toString().split(".").last.toLowerCase() == value.toLowerCase());
+    return values.firstWhere((type) =>
+        type.toString().split(".").last.toLowerCase() == value.toLowerCase());
   }
 
   static String get uuid {

@@ -23,8 +23,7 @@ mixin DateFormats {
     );
   }
 
-  (DateTime, TimeOfDay) getDateFromMillisecondsSinceEpoch(
-      DateTime dateTime) {
+  (DateTime, TimeOfDay) getDateFromMillisecondsSinceEpoch(DateTime dateTime) {
     // Extract time from DateTime to create a TimeOfDay
     TimeOfDay timeOfDay =
         TimeOfDay(hour: dateTime.hour, minute: dateTime.minute);
