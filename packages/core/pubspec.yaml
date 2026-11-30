@@ -67,6 +67,8 @@ dependencies:
   mqtt_client:
   shelf:
   package_info_plus:
+  flutter_soloud:
+  flutter_tts:
 
   # Hardware (embedded/IoT)
   dart_periphery:
