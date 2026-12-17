@@ -69,7 +69,7 @@ class SmartControlMqttDashboard extends StatelessWidget with Loaders {
   // navigateToControl(BuildContext context, SmartControlType type) {
   //   switch (type) {
   //     case SmartControlType.onOff:
-  //       GoRouter.of(context).go(SmartControlMqttRouterModule.onAndOffPath);
+  //       GoRouter.of(context).go(SmartControlMqttRouterModule.onAndOffPath(GoRouterState.of(context).matchedLocation));
   //     case SmartControlType.motionDetector:
   //       // TODO: Handle this case.
   //       throw UnimplementedError();

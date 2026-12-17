@@ -278,7 +278,7 @@ class _SchoolDetailsState extends State<SchoolDetails>
     query['studentId'] = id;
     query['schoolId'] = widget.schoolId;
     context.go(Uri(
-            path: '/home/schools/school-details/student',
+            path: '${GoRouterState.of(context).matchedLocation}/student',
             queryParameters: query)
         .toString());
   }

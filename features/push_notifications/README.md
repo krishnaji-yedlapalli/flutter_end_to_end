@@ -21,11 +21,7 @@ This module uses a **flat, presentation-focused structure** without full Clean A
 
 ### Key Components
 
-- **`PushNotificationService`** — Static service class that centralizes:
-  - Firebase configuration options per platform
-  - FCM foreground message listeners
-  - Local notification initialization and display
-  - Notification tap handling and deep-link navigation
+- **`PushNotificationService`** — Firebase options and sender credentials for the showcase.
 - **`FirebasePushNotifications`** — Stateful widget providing the remote notification UI (permission requests, token display, message composition and sending)
 - **`LocalPushNotifications`** — Stateful widget for local notification demonstrations
 - **`NotificationWithRemoteAndLocal`** — Shell widget with bottom navigation to switch between remote and local notification views
@@ -48,7 +44,7 @@ push_notifications/
 │   ├── firebase_push_notifications.dart   # Remote notification UI and FCM HTTP v1 sender
 │   ├── local_pushNotifications.dart       # Local notification demonstration widget
 │   ├── notifications.dart                 # Shell widget with bottom navigation
-│   └── push_notification_service.dart     # FCM setup, local notification init, Firebase options
+│   └── push_notification_service.dart     # Firebase options and sender credentials
 └── pubspec.yaml
 ```
 
@@ -57,11 +53,10 @@ push_notifications/
 | Package | Purpose |
 |---------|---------|
 | `firebase_core` | Firebase initialization |
-| `firebase_messaging` | FCM registration, token management, message listeners |
-| `flutter_local_notifications` | Local notification display on Android, iOS, macOS |
+| `firebase_messaging` | FCM registration, token management |
 | `googleapis_auth` | Service account authentication for FCM HTTP v1 API |
 | `go_router` | Navigation between remote/local notification views |
-| `app_core` | Shared infrastructure (device config, routing, notification navigation handler) |
+| `app_core` | Shared infrastructure (device config and routing) |
 
 ## Platform Support
 
@@ -93,12 +88,7 @@ https://flutter-end-to-end.web.app/home/push-notifications/remote-notifications
 
 ### FCM Setup
 
-The module initializes FCM listeners on app startup:
-
-```dart
-PushNotificationService.initiateTheFirebaseListeners();
-PushNotificationService.initializeLocalPushNotifications();
-```
+The host starts [AppNotificationListener](../../lib/core/notifications/notification_listener.dart) once during startup. It consumes Core's Firebase messaging streams and forwards foreground messages to Core's local notification service or a web toast. Opening this showcase is optional.
 
 ### Sending a Test Notification
 
@@ -110,7 +100,7 @@ PushNotificationService.initializeLocalPushNotifications();
 
 ### Notification Navigation
 
-Notifications include a `path` data field. When tapped, the app navigates to the specified route using `NotificationNavigationHandler` from the core package.
+Notifications include a `path` data field. The host queues taps until GoRouter is ready. [Routing](../../lib/core/routing/routing.dart) validates the destination and falls back to `/home` for missing or unknown paths.
 
 ## References
 

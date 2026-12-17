@@ -1,19 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-/// Navigation utility functions that don't depend on specific route definitions.
-class NavigationUtils {
-  /// Pops routes until the home/schools route and then pops once more.
+/// Home replaces the route location. Back remains a normal navigator pop.
+abstract final class NavigationUtils {
+  static String? _home;
+
+  /// Called by the host before mounting its router.
+  static void configureHome(String location) => _home = location;
+
+  /// Requests the host destination through GoRouter, respecting exit guards.
   static bool navigateToHome(BuildContext context) {
-    var route = GoRouter.of(context);
-    while (route.canPop()) {
-      if (route.routerDelegate.currentConfiguration.uri.path ==
-          '/home/schools') {
-        route.pop();
-        break;
-      }
-      route.pop();
-    }
+    final home = _home;
+    if (home == null) return false;
+    GoRouter.of(context).go(home);
     return true;
   }
 }

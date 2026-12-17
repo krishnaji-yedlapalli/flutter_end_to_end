@@ -103,7 +103,10 @@ class SchoolsOfflineActions extends StatelessWidget with CustomDialogs {
     var query = {"schoolId": school.id};
 
     context.go(
-        Uri(path: '/home/schools/school-details', queryParameters: query)
+        Uri(
+                path:
+                    '${GoRouterState.of(context).matchedLocation}/school-details',
+                queryParameters: query)
             .toString(),
         extra: school);
   }

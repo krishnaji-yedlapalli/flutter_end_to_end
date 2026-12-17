@@ -1,4 +1,4 @@
-import 'package:app_core/core/routing/router_helper.dart';
+import 'package:app_core/core/routing/routing_exports.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:schools/core/school_module_wrapper_page.dart';
@@ -9,12 +9,33 @@ import 'package:ui_kit/mixins/mixins.dart';
 import '../presentation/screens/school_details/school_details.dart';
 import '../presentation/screens/student/student.dart';
 
-class SchoolRouterModule {
+class SchoolRouterModule implements FeatureRouteModule {
+  const SchoolRouterModule();
+
+  static const _segment = 'schools';
+
+  @override
+  String entryLocation(String parentPath) => '$parentPath/$_segment';
+
+  static bool _validId(String id) =>
+      id.trim() == id && !RegExp(r'[\x00-\x1f\x7f]').hasMatch(id);
+
   static final _schoolShellNavigatorKey = GlobalKey<NavigatorState>();
 
   static get schoolShellNavigatorKey => _schoolShellNavigatorKey;
 
-  static ShellRoute schoolRoute() {
+  @override
+  ShellRoute buildRoute(String parentPath) {
+    String? validate(GoRouterState state, List<String> keys) {
+      for (final key in keys) {
+        if (RouterHelper.validateQuery(state.uri, key, accepts: _validId) !=
+            null) {
+          return entryLocation(parentPath);
+        }
+      }
+      return null;
+    }
+
     return ShellRoute(
       navigatorKey: _schoolShellNavigatorKey,
       builder: (context, state, child) {
@@ -22,7 +43,7 @@ class SchoolRouterModule {
       },
       routes: [
         GoRoute(
-          path: 'schools',
+          path: _segment,
           name: 'schools',
           parentNavigatorKey: _schoolShellNavigatorKey,
           pageBuilder: (BuildContext context, GoRouterState state) {
@@ -42,13 +63,7 @@ class SchoolRouterModule {
               name: 'schoolDetails',
               parentNavigatorKey: _schoolShellNavigatorKey,
               redirect: (BuildContext context, GoRouterState state) =>
-                  RouterHelper.redirectWithToast(
-                context,
-                state: state,
-                redirectPath: '/home/schools',
-                paramKeys: ['schoolId'],
-                toastMessage: 'Invalid School details',
-              ),
+                  validate(state, ['schoolId']),
               pageBuilder: (BuildContext context, GoRouterState state) {
                 return NoTransitionPage(
                   child: SchoolDetails(
@@ -65,13 +80,7 @@ class SchoolRouterModule {
                   path: 'student',
                   name: 'student',
                   redirect: (BuildContext context, GoRouterState state) =>
-                      RouterHelper.redirectWithToast(
-                    context,
-                    state: state,
-                    redirectPath: '/home/schools',
-                    paramKeys: ['schoolId', 'studentId'],
-                    toastMessage: 'Invalid Student Details',
-                  ),
+                      validate(state, ['schoolId', 'studentId']),
                   builder: (context, state) {
                     return Student(
                       studentId: state.uri.queryParameters['studentId'] ?? '',

@@ -44,7 +44,7 @@ class ShellChildOneChildOne extends StatelessWidget {
     //   'id' : 123
     // };
     context.push(
-      '/home/route/parent/child1/child2',
+      '${GoRouterState.of(context).matchedLocation}/child2',
     );
   }
 }

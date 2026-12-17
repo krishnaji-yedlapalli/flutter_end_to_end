@@ -1,15 +1,17 @@
 import 'package:app_core/core/device/config/device_configurations.dart';
 import 'package:app_core/core/device/enums/device_enums.dart';
-import 'package:app_core/core/routing/route_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ui_kit/widgets/non_responsive_widgets/non_responsive_widgets.dart';
 import 'package:ui_kit/widgets/responsive_widgets/widgets.dart';
 
+import 'core/routing/regular_widget_routes.dart';
+
 // ignore: must_be_immutable
 class RegularlyUsedWidgetsDashboard extends StatelessWidget {
+  final String dashboardPath;
   final StatefulNavigationShell? navigationShell;
-  RegularlyUsedWidgetsDashboard({this.navigationShell, Key? key})
+  RegularlyUsedWidgetsDashboard({required this.dashboardPath, this.navigationShell, Key? key})
       : super(key: key);
 
   int selectedIndex = 0;
@@ -17,61 +19,61 @@ class RegularlyUsedWidgetsDashboard extends StatelessWidget {
     (
       Icons.design_services,
       'Material Components',
-      RouteConstants.materialComponents,
+      RegularWidgetRoutes.materialComponents,
       'Material Components'
     ),
     (
       Icons.design_services,
       'Cupertino Components',
-      RouteConstants.cupertinoComponents,
+      RegularWidgetRoutes.cupertinoComponents,
       'Cupertino Components'
     ),
     (
       Icons.add_alert,
       'Dialogs',
-      RouteConstants.dialogs,
+      RegularWidgetRoutes.dialogs,
       'Different types of Dialogs'
     ),
     (
       Icons.animation,
       'Implicit Animations',
-      RouteConstants.implicitAnimations,
+      RegularWidgetRoutes.implicitAnimations,
       'Built in Animations'
     ),
     (
       Icons.animation,
       'Custom Implicit Animations',
-      RouteConstants.customImplicitAnimations,
+      RegularWidgetRoutes.customImplicitAnimations,
       'Customize the animations using tween builder'
     ),
     (
       Icons.animation,
       'Explicit Animations',
-      RouteConstants.explicitAnimations,
+      RegularWidgetRoutes.explicitAnimations,
       'Explicit Animations'
     ),
-    (Icons.select_all, 'Tables', RouteConstants.tables, 'Tables'),
+    (Icons.select_all, 'Tables', RegularWidgetRoutes.tables, 'Tables'),
     (
       Icons.select_all,
       'Text Selection',
-      RouteConstants.selectableText,
+      RegularWidgetRoutes.selectableText,
       'User can select the Text'
     ),
-    (Icons.layers_outlined, 'Cards Layout', RouteConstants.cardLayouts, null),
+    (Icons.layers_outlined, 'Cards Layout', RegularWidgetRoutes.cardLayouts, null),
     (
       Icons.send_time_extension,
       'Stepper ',
-      RouteConstants.stepper,
+      RegularWidgetRoutes.stepper,
       'Stepper View'
     ),
     (
       Icons.model_training,
       'Physical Model',
-      RouteConstants.cupertinoComponents,
+      RegularWidgetRoutes.cupertinoComponents,
       null
     ),
     if (DeviceConfiguration.isWeb)
-      (Icons.html, 'Html', RouteConstants.htmlRendering, null),
+      (Icons.html, 'Html', RegularWidgetRoutes.htmlRendering, null),
   ];
 
   @override
@@ -108,7 +110,7 @@ class RegularlyUsedWidgetsDashboard extends StatelessWidget {
               leading: Icon(navigationRails.elementAt(index).$1),
               title: Text(navigationRails.elementAt(index).$2),
               onTap: () => context.push(
-                  '/home/${RouteConstants.dashboard}/${navigationRails.elementAt(index).$3}'),
+                  '$dashboardPath/${navigationRails.elementAt(index).$3}'),
             ));
   }
 

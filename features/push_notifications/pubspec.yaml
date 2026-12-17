@@ -9,7 +9,6 @@ dependencies:
     sdk: flutter
   firebase_core:
   firebase_messaging:
-  flutter_local_notifications:
   googleapis_auth:
   go_router:
   app_core:

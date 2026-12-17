@@ -9,6 +9,7 @@ import 'package:app_core/core/environment/environment.dart';
 import 'package:app_core/core/firebase/config/remote_config_scope.dart';
 import 'package:app_core/core/firebase/firebase_initializer.dart';
 import 'package:app_core/core/firebase/services/firebase_crashlytics_service.dart';
+import 'package:app_core/core/firebase/services/firebase_messaging_service.dart';
 import 'package:app_core/core/kiosk/kiosk_gesture_wrapper.dart';
 import 'package:app_core/core/kiosk/kiosk_injection_module.dart';
 import 'package:app_core/core/kiosk/kiosk_service.dart';
@@ -29,17 +30,9 @@ import 'package:sample_latest/core/routing/routing.dart';
 import 'package:ui_kit/presentation/provider/common_provider.dart';
 
 import 'core/environment/flavor_configurations.dart';
+import 'core/notifications/notification_listener.dart';
 
-// @pragma('vm:entry-point')
-// Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
-//   // If you're going to use other Firebase services in the background, such as Firestore,
-//   // make sure you call `initializeApp` before using other Firebase services.
-//   await Firebase.initializeApp();
-//
-//   print("Handling a background message: ${message.messageId}");
-// }
-
-Future<void> _initializeApp() async {
+Future<void> _initializeApp(VoidCallback startNotifications) async {
   if (kIsWeb) platform.executeWebDependencies();
 
   // if(Platform.isIOS || Platform.isAndroid) Workmanager().initialize(callbackDispatcher, isInDebugMode: true);
@@ -69,6 +62,7 @@ Future<void> _initializeApp() async {
 
   if (kIsWeb || !Platform.isLinux) {
     await FirebaseInitializer.initialize();
+    startNotifications();
     if (!kIsWeb) FirebaseDatabase.instance.setPersistenceEnabled(true);
   }
 
@@ -111,6 +105,21 @@ class AppRoot extends StatefulWidget {
 
 class _AppRootState extends State<AppRoot> {
   bool _initialized = false;
+  AppNotificationListener? _notifications;
+  VoidCallback? _stopWaitingForRouter;
+
+  void _startNotifications() {
+    if (!mounted) return;
+    _notifications =
+        AppNotificationListener(GetIt.I<FirebaseMessagingService>())..start();
+  }
+
+  @override
+  void dispose() {
+    _stopWaitingForRouter?.call();
+    _notifications?.dispose();
+    super.dispose();
+  }
 
   @override
   void initState() {
@@ -121,13 +130,30 @@ class _AppRootState extends State<AppRoot> {
   Future<void> _bootstrap() async {
     if (!kDebugMode) {
       await Future.wait([
-        _initializeApp(),
+        _initializeApp(_startNotifications),
         Future.delayed(SplashScreen.totalDuration),
       ]);
     } else {
-      await _initializeApp();
+      await _initializeApp(_startNotifications);
     }
-    if (mounted) setState(() => _initialized = true);
+    if (!mounted) return;
+    setState(() => _initialized = true);
+    if (_notifications != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        final delegate = Routing.router.routerDelegate;
+        void attachWhenReady() {
+          if (delegate.currentConfiguration.isEmpty) return;
+          _stopWaitingForRouter?.call();
+          _stopWaitingForRouter = null;
+          _notifications?.attachRouter(Routing.onNotificationOpened);
+        }
+
+        _stopWaitingForRouter = () => delegate.removeListener(attachWhenReady);
+        delegate.addListener(attachWhenReady);
+        attachWhenReady();
+      });
+    }
   }
 
   @override

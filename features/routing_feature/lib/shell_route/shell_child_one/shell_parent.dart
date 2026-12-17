@@ -53,7 +53,7 @@ class ShellChildOne extends StatelessWidget {
   void onTap(BuildContext context) {
     // var query = {'id': 123};
     context.go(
-      '/home/route/parent/child1',
+      '${GoRouterState.of(context).matchedLocation}/child1',
     );
   }
 }

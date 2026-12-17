@@ -1,18 +1,9 @@
-import 'package:app_core/core/device/config/device_configurations.dart';
-import 'package:app_core/core/mixins/notifiers.dart';
-import 'package:app_core/core/routing/notification_navigation_handler.dart';
-import 'package:app_core/core/routing/routing_exports.dart';
 import 'package:firebase_core/firebase_core.dart' show FirebaseOptions;
 import 'package:firebase_messaging/firebase_messaging.dart';
-import 'package:flutter/foundation.dart'
-    show TargetPlatform, debugPrint, defaultTargetPlatform, kIsWeb;
-import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:googleapis_auth/googleapis_auth.dart';
 
 class PushNotificationService {
-  static final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
-      FlutterLocalNotificationsPlugin();
-
   static FirebaseOptions get currentPlatform {
     if (kIsWeb) {
       return web;
@@ -78,86 +69,6 @@ class PushNotificationService {
   );
 
   static AuthClient? credentials;
-
-  static void initiateTheFirebaseListeners() async {
-    FirebaseMessaging.onMessage.listen((RemoteMessage message) {
-      // if (kDebugMode) {
-      print('Handling a foreground message: ${message.messageId}');
-      print('Message data: ${message.data}');
-      print('Message notification: ${message.notification?.title}');
-      print('Message notification: ${message.notification?.body}');
-      print('Message notification: ${message.data}');
-
-      showNotification(
-          title: '${message.notification?.title}',
-          body: '${message.notification?.body}',
-          payLoad: message.data);
-    }).onError((e) => debugPrint('Failed to on omessage ${e.toString()}'));
-
-    FirebaseMessaging.onMessageOpenedApp
-        .listen(NotificationNavigationHandler.onPushNotificationOpened);
-
-    RemoteMessage? initialMessage =
-        await FirebaseMessaging.instance.getInitialMessage();
-    if (initialMessage != null) {
-      NotificationNavigationHandler.onPushNotificationOpened(initialMessage);
-    }
-  }
-
-  static void initializeLocalPushNotifications() async {
-    const AndroidInitializationSettings initializationSettingsAndroid =
-        AndroidInitializationSettings('dash_desktop');
-
-    var initializationSettingsIOS = DarwinInitializationSettings(
-        requestAlertPermission: true,
-        requestBadgePermission: true,
-        requestSoundPermission: true,
-        onDidReceiveLocalNotification:
-            (int id, String? title, String? body, String? payload) async {});
-
-    var initializationSettings = InitializationSettings(
-        android: initializationSettingsAndroid,
-        iOS: initializationSettingsIOS,
-        macOS: initializationSettingsIOS);
-    await flutterLocalNotificationsPlugin.initialize(initializationSettings,
-        onDidReceiveNotificationResponse: handleLocalPushNotification);
-  }
-
-  static notificationDetails() {
-    return const NotificationDetails(
-        android: AndroidNotificationDetails('channelId', 'channelName',
-            importance: Importance.max),
-        iOS: DarwinNotificationDetails());
-  }
-
-  static handleLocalPushNotification(
-      NotificationResponse notificationResponse) async {
-    if (notificationResponse.payload != null) {
-      NotificationNavigationHandler.onLocalPushNotificationOpened(
-          notificationResponse.payload);
-    }
-  }
-
-  static Future showNotification(
-      {int id = 0,
-      String? title,
-      String? body,
-      Map<dynamic, dynamic>? payLoad}) async {
-    if (DeviceConfiguration.isWeb &&
-        NavigationKeys.navigatorKey.currentState?.context != null) {
-      Notifiers.toastNotifier(
-          '${title ?? 'Title Missing'} \n ${body ?? 'No Body'}');
-    } else {
-      await flutterLocalNotificationsPlugin.show(
-          id, title, body, await notificationDetails(),
-          payload: payLoad?['path']);
-
-      if (DeviceConfiguration.isiPhone) {
-        Future.delayed(const Duration(milliseconds: 800),
-            () => flutterLocalNotificationsPlugin.cancel(0));
-      }
-    }
-  }
 
   static void deleteToken() async =>
       await FirebaseMessaging.instance.deleteToken();

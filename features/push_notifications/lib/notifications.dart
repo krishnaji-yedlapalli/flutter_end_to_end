@@ -4,8 +4,15 @@ import 'package:ui_kit/widgets/non_responsive_widgets/non_responsive_widgets.dar
 
 class NotificationWithRemoteAndLocal extends StatefulWidget {
   final Widget child;
+  final String remotePath;
+  final String localPath;
 
-  const NotificationWithRemoteAndLocal(this.child, {super.key});
+  const NotificationWithRemoteAndLocal(
+    this.child, {
+    required this.remotePath,
+    required this.localPath,
+    super.key,
+  });
 
   @override
   State<NotificationWithRemoteAndLocal> createState() =>
@@ -35,13 +42,9 @@ class _NotificationWithRemoteAndLocalState
                         selectedIndex = index;
                       });
 
-                      if (selectedIndex == 0) {
-                        GoRouter.of(context).push(
-                            '/home/push-notifications/remote-notifications');
-                      } else {
-                        GoRouter.of(context).push(
-                            '/home/push-notifications/local-notifications');
-                      }
+                      context.push(
+                        index == 0 ? widget.remotePath : widget.localPath,
+                      );
                     },
                     items: const [
                       BottomNavigationBarItem(
