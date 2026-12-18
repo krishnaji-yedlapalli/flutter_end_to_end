@@ -40,6 +40,18 @@ workspace:
   - features/smart_control_mqtt
   - features/app_update_feature
 
+melos:
+  useRootAsPackage: true
+  scripts:
+    analyze: flutter analyze --no-pub
+    format:check: dart scripts/check_format.dart
+    test:
+      run: flutter test --no-pub
+      exec:
+        concurrency: 1
+      packageFilters:
+        dirExists: test
+
 # Dependencies specify other packages that your package needs in order to work.
 # To automatically upgrade your package dependencies to the latest versions
 # consider running `flutter pub upgrade --major-versions`. Alternatively,
@@ -131,6 +143,7 @@ dependencies:
 #  intl : any
 
 dev_dependencies:
+  melos: ^7.5.0
   flutter_test:
     sdk: flutter
   integration_test:

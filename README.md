@@ -6,7 +6,7 @@ The project uses Dart Pub Workspaces to manage dependencies and keep all package
 
 This monorepo approach is particularly well suited for large-scale and enterprise applications, where modularity, scalability, and independent development are important.
 
-> **Flutter version:** **3.38**.
+> Use the Flutter SDK version pinned in `.fvmrc`.
 
 ## Available Features:
 🎨 **Theming** – Material 3 theming with dynamic light & dark modes.  
@@ -285,11 +285,11 @@ https://github.com/krishnaji-yedlapalli/flutter_end_to_end/assets/49545948/49739
 ---
 # Project Setup
 
-This project supports Flutter **3.38** and is pinned to Flutter **3.38.7** through FVM. The current project version is **1.0.0+1**.
+FVM uses the Flutter version in `.fvmrc`. The app version is set in the root `pubspec.yaml`.
 
 ## Prerequisites
 
-- Flutter SDK **3.38.x** (the repository pins **3.38.7** through FVM)
+- Flutter SDK pinned in `.fvmrc`
 - [pre-commit](https://pre-commit.com/) (for running pre-commit checks)
 
 ## Setup Steps
@@ -303,6 +303,7 @@ This project supports Flutter **3.38** and is pinned to Flutter **3.38.7** throu
 2.  **Install dependencies:**
     ```bash
     flutter pub get
+    dart run melos bootstrap
     ```
 
 3.  **Install Git hooks:**
@@ -324,6 +325,18 @@ This project supports Flutter **3.38** and is pinned to Flutter **3.38.7** throu
     (e.g., `flutter run --flavor flutter` or `flutter run --flavor dart`)
 
 > **Note on the `daily_tracker` submodule:** Daily Tracker is a private submodule at `features/daily_tracker_feature`. Access to this repository is restricted due to privacy and policy considerations. If you require access, contact the project administrator. Without access, use `daily_tracker_prepare_path.sh disabled` (the default) and the app will compile using stub routes.
+
+## Local workspace checks
+
+Run these commands from the repository root. Use `dart run melos list` to see the package names available for `--scope`.
+
+| Check | Entire workspace | Schools only |
+| --- | --- | --- |
+| Analyze | `dart run melos run analyze` | `dart run melos exec --scope=schools -- flutter analyze --no-pub` |
+| Check formatting | `dart run melos run format:check` | `dart run melos exec --scope=schools -- dart format --output=none --set-exit-if-changed .` |
+| Test | `dart run melos run test --no-select` | `dart run melos exec --scope=schools -- flutter test --no-pub` |
+
+Workspace analysis runs once at the root. The workspace format check reads Git-tracked Dart files and reports formatting issues without editing files. The test command runs the suites in each workspace package with a `test/` directory, including the root app.
 
 ## 🧭 Roadmap (Upcoming Features)
 
