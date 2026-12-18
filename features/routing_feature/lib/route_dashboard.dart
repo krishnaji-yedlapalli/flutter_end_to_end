@@ -50,7 +50,8 @@ class RoutingDashboard extends StatelessWidget with CardWidgetsMixin {
 
   navigateToDashboard(BuildContext context, RouteType type) {
     String path = switch (type) {
-      RouteType.shellRouting => '${GoRouterState.of(context).matchedLocation}/parent',
+      RouteType.shellRouting =>
+        '${GoRouterState.of(context).matchedLocation}/parent',
       RouteType.stateFullShellRoutingWithIndexed =>
         '${GoRouterState.of(context).matchedLocation}/${type.name}/hi',
       RouteType.stateFullShellRoutingWithoutIndexed =>

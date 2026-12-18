@@ -11,7 +11,8 @@ import 'core/routing/regular_widget_routes.dart';
 class RegularlyUsedWidgetsDashboard extends StatelessWidget {
   final String dashboardPath;
   final StatefulNavigationShell? navigationShell;
-  RegularlyUsedWidgetsDashboard({required this.dashboardPath, this.navigationShell, Key? key})
+  RegularlyUsedWidgetsDashboard(
+      {required this.dashboardPath, this.navigationShell, Key? key})
       : super(key: key);
 
   int selectedIndex = 0;
@@ -59,7 +60,12 @@ class RegularlyUsedWidgetsDashboard extends StatelessWidget {
       RegularWidgetRoutes.selectableText,
       'User can select the Text'
     ),
-    (Icons.layers_outlined, 'Cards Layout', RegularWidgetRoutes.cardLayouts, null),
+    (
+      Icons.layers_outlined,
+      'Cards Layout',
+      RegularWidgetRoutes.cardLayouts,
+      null
+    ),
     (
       Icons.send_time_extension,
       'Stepper ',

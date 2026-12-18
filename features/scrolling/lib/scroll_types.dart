@@ -324,7 +324,8 @@ class ScrollTypes extends StatelessWidget with CardWidgetsMixin {
   }
 
   void _navigateToDemo(BuildContext context, ScrollTypeItem scrollType) {
-    context.go('${GoRouterState.of(context).matchedLocation}/${scrollType.routePath}');
+    context.go(
+        '${GoRouterState.of(context).matchedLocation}/${scrollType.routePath}');
   }
 }
 

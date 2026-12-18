@@ -22,9 +22,10 @@ class RegularWidgetsRouterModule implements FeatureRouteModule {
   static const _segment = 'dashboard';
 
   @override
-  String entryLocation(String parentPath) => DeviceConfiguration.isMobileResolution
-      ? '$parentPath/$_segment'
-      : '$parentPath/$_segment/${RegularWidgetRoutes.materialComponents}';
+  String entryLocation(String parentPath) =>
+      DeviceConfiguration.isMobileResolution
+          ? '$parentPath/$_segment'
+          : '$parentPath/$_segment/${RegularWidgetRoutes.materialComponents}';
 
   @override
   RouteBase buildRoute(String parentPath) {

@@ -63,7 +63,8 @@ class _SmartControlDashboardState extends State<SmartControlDashboard>
   navigateToControl(SmartControlType type) {
     switch (type) {
       case SmartControlType.onOff:
-        GoRouter.of(context).go(SmartControlRouterModule.onAndOffPath(GoRouterState.of(context).matchedLocation));
+        GoRouter.of(context).go(SmartControlRouterModule.onAndOffPath(
+            GoRouterState.of(context).matchedLocation));
       case SmartControlType.motionDetector:
         // TODO: Handle this case.
         throw UnimplementedError();

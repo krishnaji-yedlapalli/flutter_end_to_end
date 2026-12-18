@@ -20,8 +20,7 @@ class PushNotificationsRouterModule implements FeatureRouteModule {
   RouteBase buildRoute(String parentPath) {
     return ShellRoute(
         navigatorKey: _notificationKey,
-        builder: (context, state, child) =>
-            NotificationWithRemoteAndLocal(
+        builder: (context, state, child) => NotificationWithRemoteAndLocal(
               child,
               remotePath: entryLocation(parentPath),
               localPath: '$parentPath/$_local',
