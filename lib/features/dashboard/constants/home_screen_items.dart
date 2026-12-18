@@ -1,4 +1,3 @@
-import 'package:app_core/core/device/config/device_configurations.dart';
 import 'package:app_core/core/utils/enums_type_def.dart';
 import 'package:flutter/material.dart';
 
@@ -104,25 +103,3 @@ final List<HomeScreenItem> homeScreenItems = [
     des: 'Smart app update checks with OS compatibility and version comparison'
   ),
 ];
-
-String homeScreenRoutePath(ScreenType type) => switch (type) {
-      ScreenType.dashboard => DeviceConfiguration.isMobileResolution
-          ? '/home/dashboard'
-          : '/home/dashboard/materialComponents',
-      ScreenType.school => '/home/schools',
-      ScreenType.automaticKeepAlive => '/home/keepalive',
-      ScreenType.localizationWithCalendar => '/home/localization',
-      ScreenType.isolates => '/home/isolates',
-      ScreenType.shortcuts => '/home/actionShortcuts',
-      ScreenType.scrollTypes => '/home/scrollTypes',
-      ScreenType.routing => '/home/route',
-      ScreenType.pushNotifications =>
-        '/home/push-notifications/remote-notifications',
-      ScreenType.deepLinking => '/home/deep-linking',
-      ScreenType.dailyTracker =>
-        daily_tracker.DailyTrackerRouterModule.logInPath,
-      ScreenType.smartControl => '/home/smart-control/dashboard',
-      ScreenType.smartControlMqtt => '/home/smart-control-mqtt/dashboard',
-      ScreenType.adaptiveAndResponsiveWidgets => '/home/adaptive-responsive',
-      ScreenType.appUpdate => '/home/app-update',
-    };

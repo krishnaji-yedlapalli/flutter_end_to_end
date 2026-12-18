@@ -9,17 +9,17 @@ import 'package:app_core/core/utils/enums_type_def.dart';
 import 'package:feature_discovery_module/home_feature_discovery.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:push_notifications/push_notification_service.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import 'constants/home_screen_items.dart';
 import 'widgets/app_version_text.dart';
 import 'widgets/home_app_bar.dart';
 import 'widgets/home_grid.dart';
 import 'widgets/remote_config_override_dialog.dart';
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({Key? key}) : super(key: key);
+  const HomeScreen({required this.routeFor, super.key});
+
+  final String Function(ScreenType) routeFor;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -63,8 +63,6 @@ class _HomeScreenState extends State<HomeScreen> {
       }
     });
 
-    PushNotificationService.initiateTheFirebaseListeners();
-    PushNotificationService.initializeLocalPushNotifications();
     super.initState();
   }
 
@@ -98,7 +96,7 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  void _navigate(ScreenType type) => context.go(homeScreenRoutePath(type));
+  void _navigate(ScreenType type) => context.go(widget.routeFor(type));
 
   Future<AppExitResponse> _onExit() async {
     final response = await showDialog<AppExitResponse>(

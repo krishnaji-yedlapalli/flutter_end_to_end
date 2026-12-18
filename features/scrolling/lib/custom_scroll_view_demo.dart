@@ -286,7 +286,8 @@ class CustomScrollViewDemo extends StatelessWidget {
       elevation: 6,
       child: InkWell(
         onTap: () {
-          context.go('/home/scrollTypes/customScrollView/${demo.routePath}');
+          context.go(
+              '${GoRouterState.of(context).matchedLocation}/${demo.routePath}');
         },
         borderRadius: BorderRadius.circular(8),
         child: Container(

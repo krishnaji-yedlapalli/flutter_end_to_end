@@ -1,12 +1,4 @@
-/// Route path constants used across feature packages.
-///
-/// These are just path segment strings. The actual GoRouter configuration
-/// lives in the main app's routing.dart.
-class RouteConstants {
-  static const String home = '/home';
-  static const String dashboard = 'dashboard';
-
-  /// Dashboard routes
+abstract final class RegularWidgetRoutes {
   static const String materialComponents = 'materialComponents';
   static const String cupertinoComponents = 'cupertinoComponents';
   static const String dialogs = 'dialogs';

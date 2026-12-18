@@ -87,7 +87,7 @@ packages/core/
 - `core/routing/navigation_utils.dart` — Navigation helper methods
 - `core/routing/router_helper.dart` — GoRouter configuration helper
 - `core/routing/route_constants.dart` — Named route constants
-- `core/routing/notification_navigation_handler.dart` — Deep link handling from notifications
+- `core/notifications/local_notification_service.dart` — Local display and tap callbacks. The host validates destinations and owns navigation.
 
 ### Theming
 

@@ -22,6 +22,9 @@ abstract class FirebaseMessagingService extends FirebaseService {
   /// Stream of foreground messages.
   Stream<Map<String, dynamic>> get onMessage;
 
-  /// Stream of messages that opened the app from background/terminated.
+  /// The remote notification that launched a terminated app, if any.
+  Future<Map<String, dynamic>?> getInitialMessage();
+
+  /// Messages opened while the app was in the background.
   Stream<Map<String, dynamic>> get onMessageOpenedApp;
 }

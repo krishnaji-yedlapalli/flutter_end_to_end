@@ -1,15 +1,20 @@
-import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
+/// Why a required query value was rejected.
+enum QueryProblem { missing, blank, malformed }
 
-class RouterHelper {
-  static String? redirectWithToast(BuildContext context,
-      {required GoRouterState state,
-      required String redirectPath,
-      required List<String> paramKeys,
-      required toastMessage}) {
-    if (paramKeys.any((key) => !state.uri.queryParameters.containsKey(key))) {
-      return redirectPath;
-    }
+/// Shared URL validation. The owning feature selects the recovery destination.
+abstract final class RouterHelper {
+  /// Rejects ambiguous repeated keys. A feature may supply a stricter format.
+  static QueryProblem? validateQuery(
+    Uri uri,
+    String key, {
+    bool Function(String)? accepts,
+  }) {
+    final values = uri.queryParametersAll[key];
+    if (values == null) return QueryProblem.missing;
+    if (values.length != 1) return QueryProblem.malformed;
+    final value = values.single;
+    if (value.trim().isEmpty) return QueryProblem.blank;
+    if (accepts != null && !accepts(value)) return QueryProblem.malformed;
     return null;
   }
 }

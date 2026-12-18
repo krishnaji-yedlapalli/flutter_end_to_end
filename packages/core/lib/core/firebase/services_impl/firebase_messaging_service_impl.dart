@@ -7,46 +7,43 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 class FirebaseMessagingServiceImpl extends FirebaseMessagingService {
   FirebaseMessagingServiceImpl();
 
-  late final FirebaseMessaging _messaging;
+  late final FirebaseMessaging _messaging = FirebaseMessaging.instance;
   bool _isInitialized = false;
 
-  final StreamController<Map<String, dynamic>> _onMessageController =
-      StreamController<Map<String, dynamic>>.broadcast();
-  final StreamController<Map<String, dynamic>> _onMessageOpenedAppController =
-      StreamController<Map<String, dynamic>>.broadcast();
+  static Map<String, dynamic> _message(RemoteMessage message) => {
+        'messageId': message.messageId,
+        'title': message.notification?.title,
+        'body': message.notification?.body,
+        'data': message.data,
+      };
 
   @override
   bool get isInitialized => _isInitialized;
 
   @override
   Future<void> initialize() async {
-    _messaging = FirebaseMessaging.instance;
-
-    FirebaseMessaging.onMessage.listen((RemoteMessage message) {
-      _onMessageController.add({
-        'messageId': message.messageId,
-        'title': message.notification?.title,
-        'body': message.notification?.body,
-        'data': message.data,
-      });
-    });
-
-    FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
-      _onMessageOpenedAppController.add({
-        'messageId': message.messageId,
-        'title': message.notification?.title,
-        'body': message.notification?.body,
-        'data': message.data,
-      });
-    });
-
+    if (_isInitialized) return;
     _isInitialized = true;
+  }
+
+  // Mapping the SDK streams keeps subscription ownership with the caller.
+  @override
+  Stream<Map<String, dynamic>> get onMessage =>
+      FirebaseMessaging.onMessage.map(_message);
+
+  @override
+  Stream<Map<String, dynamic>> get onMessageOpenedApp =>
+      FirebaseMessaging.onMessageOpenedApp.map(_message);
+
+  @override
+  Future<Map<String, dynamic>?> getInitialMessage() async {
+    if (!_isInitialized) return null;
+    final initial = await _messaging.getInitialMessage();
+    return initial == null ? null : _message(initial);
   }
 
   @override
   Future<void> dispose() async {
-    await _onMessageController.close();
-    await _onMessageOpenedAppController.close();
     _isInitialized = false;
   }
 
@@ -85,11 +82,4 @@ class FirebaseMessagingServiceImpl extends FirebaseMessagingService {
     if (!_isInitialized) return;
     await _messaging.unsubscribeFromTopic(topic);
   }
-
-  @override
-  Stream<Map<String, dynamic>> get onMessage => _onMessageController.stream;
-
-  @override
-  Stream<Map<String, dynamic>> get onMessageOpenedApp =>
-      _onMessageOpenedAppController.stream;
 }
