@@ -1,8 +1,6 @@
 class DbConstants {
   static const String schoolDbName = 'school';
 
-  static const String todoListDbName = 'todolist';
-
   static const String studentsTableName = 'students';
 
   static const String idColumnName = 'id';
