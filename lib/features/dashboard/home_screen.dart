@@ -5,9 +5,9 @@ import 'package:app_core/core/firebase/config/remote_config_keys.dart';
 import 'package:app_core/core/firebase/config/remote_config_scope.dart';
 import 'package:app_core/core/utils/connectivity_handler.dart';
 import 'package:app_core/core/utils/enums_type_def.dart';
-// import 'package:app_update_feature/core/app_update_startup_check.dart';
 import 'package:feature_discovery_module/home_feature_discovery.dart';
 import 'package:flutter/material.dart';
+import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -15,6 +15,9 @@ import 'widgets/app_version_text.dart';
 import 'widgets/home_app_bar.dart';
 import 'widgets/home_grid.dart';
 import 'widgets/remote_config_override_dialog.dart';
+
+// import 'package:app_update_feature/core/app_update_startup_check.dart';
+
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({required this.routeFor, super.key});
@@ -148,12 +151,16 @@ class _HomeScreenState extends State<HomeScreen> {
     ScaffoldMessenger.of(context).showMaterialBanner(MaterialBanner(
       // key: offlineBannerKey,
       leading: StreamBuilder<int>(
-        stream: OfflineHandler().queueItemsCount.stream,
+        stream: GetIt.instance.isRegistered<OfflineHandler>()
+            ? GetIt.instance<OfflineHandler>().queueItemsCount.stream
+            : null,
         initialData: 0,
         builder: (context, snapshot) => Badge(
           label: Text('${snapshot.data ?? 0}'),
           child: TextButton(
-            onPressed: OfflineHandler().syncData,
+            onPressed: GetIt.instance.isRegistered<OfflineHandler>()
+                ? GetIt.instance<OfflineHandler>().syncData
+                : null,
             child: const Text('Sync'),
           ),
         ),

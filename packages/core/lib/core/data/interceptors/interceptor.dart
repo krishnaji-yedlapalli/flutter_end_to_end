@@ -7,12 +7,24 @@ import 'package:dio/dio.dart';
 import 'package:get_it/get_it.dart';
 
 class RequestBypassInterceptor extends Interceptor {
+  RequestBypassInterceptor(
+      {OfflineHandler? offlineHandler,
+      this.canHandleConnectionFailure = _isOfflineApi})
+      : _handler = offlineHandler;
+
+  final OfflineHandler? _handler;
+
+  final bool Function(RequestOptions) canHandleConnectionFailure;
+
+  static bool _isOfflineApi(RequestOptions options) => options.isOfflineApi;
+
   bool get _isOfflineSupported =>
       GetIt.instance.isRegistered<DbConfigRepository>() &&
-      GetIt.instance.isRegistered<OfflineHandler>();
+      (_handler != null || GetIt.instance.isRegistered<OfflineHandler>());
 
   DbConfigRepository get _dbConfig => GetIt.instance<DbConfigRepository>();
-  OfflineHandler get _offlineHandler => GetIt.instance<OfflineHandler>();
+  OfflineHandler get _offlineHandler =>
+      _handler ?? GetIt.instance<OfflineHandler>();
 
   @override
   Future<void> onRequest(
@@ -45,9 +57,9 @@ class RequestBypassInterceptor extends Interceptor {
   Future onError(DioException err, ErrorInterceptorHandler handler) async {
     if (_isOfflineSupported &&
         err.type == DioExceptionType.connectionError &&
-        (err.requestOptions.isOfflineApi) &&
         _dbConfig.state.storeData &&
-        !err.requestOptions.isFromQueueItem) {
+        !err.requestOptions.isFromQueueItem &&
+        canHandleConnectionFailure(err.requestOptions)) {
       await _offlineHandler.handleRequest(err.requestOptions, handler);
     } else {
       super.onError(err, handler);

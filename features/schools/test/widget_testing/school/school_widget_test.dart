@@ -61,6 +61,9 @@ class FakeOfflineHandler extends Fake implements OfflineHandler {
   Future<void> eraseAllDatabaseData() async {}
 
   @override
+  bool get canImportOfflineData => true;
+
+  @override
   Future<bool> dumpOfflineData() async => false;
 }
 

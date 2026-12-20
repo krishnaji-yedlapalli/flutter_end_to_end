@@ -1,7 +1,6 @@
 import 'dart:io';
 import 'dart:ui';
 
-import 'package:app_core/core/data/db/offline_injection_module.dart';
 import 'package:app_core/core/data/network/network_injection_module.dart';
 import 'package:app_core/core/device/config/cached_device_manager.dart';
 import 'package:app_core/core/device/config/device_configurations.dart';
@@ -26,6 +25,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:provider/provider.dart';
+import 'package:sample_latest/core/offline/offline_injection_module.dart';
 import 'package:sample_latest/core/routing/routing.dart';
 import 'package:ui_kit/presentation/provider/common_provider.dart';
 
@@ -60,15 +60,12 @@ Future<void> _initializeApp(VoidCallback startNotifications) async {
     return true;
   };
 
+  await OfflineInjectionModule().registerDependencies();
+
   if (kIsWeb || !Platform.isLinux) {
     await FirebaseInitializer.initialize();
     startNotifications();
     if (!kIsWeb) FirebaseDatabase.instance.setPersistenceEnabled(true);
-  }
-
-  /// Initialize Offline dependencies
-  if (!kIsWeb) {
-    await OfflineInjectionModule().registerDependencies();
   }
 
   DeviceConfiguration.initiate();
@@ -149,7 +146,8 @@ class _AppRootState extends State<AppRoot> {
           _notifications?.attachRouter(Routing.onNotificationOpened);
         }
 
-        _stopWaitingForRouter = () => delegate.removeListener(attachWhenReady);
+        _stopWaitingForRouter =
+            () => delegate.removeListener(attachWhenReady);
         delegate.addListener(attachWhenReady);
         attachWhenReady();
       });

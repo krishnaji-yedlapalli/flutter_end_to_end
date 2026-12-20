@@ -8,7 +8,10 @@ import 'package:get_it/get_it.dart';
 import 'package:ui_kit/mixins/mixins.dart';
 
 class DbConfigurationDialog extends StatelessWidget with CustomDialogs {
-  const DbConfigurationDialog({Key? key}) : super(key: key);
+  const DbConfigurationDialog({Key? key, this.offlineHandler})
+      : super(key: key);
+
+  final OfflineHandler? offlineHandler;
 
   @override
   Widget build(BuildContext context) {
@@ -17,14 +20,17 @@ class DbConfigurationDialog extends StatelessWidget with CustomDialogs {
       child: BlocBuilder<DbConfigCubit, DbConfigState>(
         builder: (context, state) {
           final cubit = context.read<DbConfigCubit>();
+          final offlineHandler =
+              this.offlineHandler ?? GetIt.instance<OfflineHandler>();
+          final canImport = offlineHandler.canImportOfflineData;
           return dialogWithButtons(
               title: "!!! Hey Dev's !!!",
-              content: _buildForm(context, cubit, state),
+              content: _buildForm(context, cubit, state, canImport),
               actions: ['Close'],
               callBack: (index) async {
                 final shouldDump = await cubit.save();
-                if (shouldDump) {
-                  GetIt.instance<OfflineHandler>().dumpOfflineData();
+                if (shouldDump && canImport) {
+                  offlineHandler.dumpOfflineData();
                 }
                 if (context.mounted) Navigator.pop(context);
               });
@@ -33,8 +39,8 @@ class DbConfigurationDialog extends StatelessWidget with CustomDialogs {
     );
   }
 
-  Widget _buildForm(
-      BuildContext context, DbConfigCubit cubit, DbConfigState state) {
+  Widget _buildForm(BuildContext context, DbConfigCubit cubit,
+      DbConfigState state, bool canImport) {
     return SingleChildScrollView(
       scrollDirection: Axis.vertical,
       child: Padding(
@@ -85,11 +91,14 @@ class DbConfigurationDialog extends StatelessWidget with CustomDialogs {
             const Divider(),
             CheckboxListTile(
                 title: const Text('Dumping Offline Data'),
-                subtitle: const Text(
-                    'Data will be dumped into the local DB at the time login or Module loading. Later it is used making some operations'),
+                subtitle: Text(canImport
+                    ? 'Import bundled data into the local database.'
+                    : 'No offline data importer is configured.'),
                 isThreeLine: true,
-                value: state.dumpOfflineData,
-                onChanged: (status) => cubit.onSelection(2, status ?? false)),
+                value: canImport && state.dumpOfflineData,
+                onChanged: canImport
+                    ? (status) => cubit.onSelection(2, status ?? false)
+                    : null),
           ],
         ),
       ),

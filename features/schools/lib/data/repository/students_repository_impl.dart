@@ -1,5 +1,6 @@
 import 'package:app_core/core/data/network/network_client.dart';
 import 'package:app_core/core/data/urls.dart';
+import 'package:app_core/core/data/utils/db_constants.dart';
 import 'package:app_core/core/data/utils/service_enums_typedef.dart';
 import 'package:schools/domain/entities/entities.dart';
 
@@ -15,6 +16,7 @@ class StudentsRepositoryImpl implements StudentsRepository {
   Future<StudentEntity?> fetchStudent(String studentId, String schoolId) async {
     StudentEntity? student;
     final result = await _networkClient.makeRequest(
+        extras: {DbConstants.isOfflineApi: true},
         url: '${Urls.students}/$schoolId/$studentId');
 
     return result.fold(
@@ -32,8 +34,9 @@ class StudentsRepositoryImpl implements StudentsRepository {
   @override
   Future<List<StudentEntity>> fetchStudents(String schoolId) async {
     List<StudentEntity> students = <StudentEntity>[];
-    final result =
-        await _networkClient.makeRequest(url: '${Urls.students}/$schoolId');
+    final result = await _networkClient.makeRequest(
+        extras: {DbConstants.isOfflineApi: true},
+        url: '${Urls.students}/$schoolId');
 
     return result.fold(
       (failure) => students,
@@ -62,6 +65,7 @@ class StudentsRepositoryImpl implements StudentsRepository {
     };
 
     final result = await _networkClient.makeRequest(
+        extras: {DbConstants.isOfflineApi: true},
         url: '${Urls.students}/${student.schoolId}',
         body: body,
         method: RequestType.patch);
@@ -82,6 +86,7 @@ class StudentsRepositoryImpl implements StudentsRepository {
   @override
   Future<bool> deleteStudent(String studentId, String schoolId) async {
     await _networkClient.makeRequest(
+        extras: {DbConstants.isOfflineApi: true},
         url: '${Urls.students}/$schoolId/$studentId',
         method: RequestType.delete);
     return true;

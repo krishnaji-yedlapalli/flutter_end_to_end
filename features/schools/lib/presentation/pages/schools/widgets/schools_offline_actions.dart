@@ -5,6 +5,7 @@ import 'package:feature_discovery_module/school_feature_discovery.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
+import 'package:schools/data/local/schools_offline_handler.dart';
 import 'package:schools/shared/models/school_view_model.dart';
 import 'package:ui_kit/mixins/dialogs.dart';
 import 'package:ui_kit/presentation/screens/db_configurations_for_devs.dart';
@@ -13,7 +14,10 @@ import 'package:ui_kit/presentation/screens/dumping_status.dart';
 class SchoolsOfflineActions extends StatelessWidget with CustomDialogs {
   const SchoolsOfflineActions({super.key});
 
-  OfflineHandler get _offlineHandler => GetIt.instance<OfflineHandler>();
+  OfflineHandler get _offlineHandler =>
+      GetIt.instance.isRegistered<SchoolsOfflineHandler>()
+          ? GetIt.instance<SchoolsOfflineHandler>()
+          : GetIt.instance<OfflineHandler>();
 
   @override
   Widget build(BuildContext context) {
@@ -67,7 +71,8 @@ class SchoolsOfflineActions extends StatelessWidget with CustomDialogs {
   Widget _buildDbConfigurationsButtonForDevelopment(BuildContext context) {
     return ElevatedButton(
         onPressed: () {
-          adaptiveDialog(context, const DbConfigurationDialog());
+          adaptiveDialog(
+              context, DbConfigurationDialog(offlineHandler: _offlineHandler));
         },
         child: const Text('Set Db Configurations'));
   }
@@ -85,8 +90,9 @@ class SchoolsOfflineActions extends StatelessWidget with CustomDialogs {
           child = const Text('Dump Offline Data');
         }
         return ElevatedButton(
-            onPressed: () =>
-                onTapOfDumpStatus(context, status == null ? false : true),
+            onPressed: _offlineHandler.canImportOfflineData
+                ? () => onTapOfDumpStatus(context, status != null)
+                : null,
             child: child);
       },
     );
@@ -113,6 +119,6 @@ class SchoolsOfflineActions extends StatelessWidget with CustomDialogs {
 
   onTapOfDumpStatus(BuildContext context, bool isRunning) {
     if (!isRunning) _offlineHandler.dumpOfflineData();
-    adaptiveDialog(context, const DumpingStatusView());
+    adaptiveDialog(context, DumpingStatusView(offlineHandler: _offlineHandler));
   }
 }

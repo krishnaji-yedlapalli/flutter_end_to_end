@@ -4,29 +4,17 @@ import 'package:app_core/core/mixins/helper_methods.dart';
 import 'package:dio/dio.dart';
 
 abstract class DbHandler {
-  bool isDbInitialized = false;
+  final AppDatabase dbHandler;
 
-  late SqfLiteDbHandler _dbHandler;
+  DbHandler(this.dbHandler);
 
-  SqfLiteDbHandler get dbHandler {
-    return _dbHandler;
-  }
-
-  Future<bool> initializeDb(DbInfo dbInfo) async {
-    if (!isDbInitialized) {
-      _dbHandler = await SqfLiteDbHandler.initializeDb(dbInfo);
-      isDbInitialized = true;
-    }
-    return true;
-  }
+  Future<bool> initializeDbIfNot() async => true;
 
   RequestType requestType(String requestType) {
     return HelperMethods.enumFromString(
             RequestType.values, requestType.toLowerCase()) ??
         RequestType.get;
   }
-
-  Future<bool> initializeDbIfNot();
 
   List<String> get supportedPaths;
 

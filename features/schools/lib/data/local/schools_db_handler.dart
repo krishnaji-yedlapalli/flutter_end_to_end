@@ -1,4 +1,5 @@
 import 'package:app_core/analytics_exception_handler/custom_exception.dart';
+import 'package:app_core/core/data/db/db_handler.dart';
 import 'package:app_core/core/data/db/module_db_handler/common_db_handler.dart';
 import 'package:app_core/core/data/urls.dart';
 import 'package:app_core/core/data/utils/abstract_db_handler.dart';
@@ -6,36 +7,29 @@ import 'package:app_core/core/data/utils/db_constants.dart';
 import 'package:app_core/core/data/utils/service_enums_typedef.dart';
 import 'package:app_core/core/extensions/dio_request_extension.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter/services.dart';
 
 class SchoolsDbHandler extends DbHandler {
-  SchoolsDbHandler._internal();
+  SchoolsDbHandler(super.dbHandler);
 
-  static final SchoolsDbHandler _singleton = SchoolsDbHandler._internal();
-
-  factory SchoolsDbHandler() {
-    return _singleton;
+  static Future<void> createSchema(DatabaseSession database) async {
+    final sql = await rootBundle.loadString(
+        'packages/schools/asset/queries/create_school_table_queries.sql');
+    for (final statement in sql.split(';')) {
+      if (statement.trim().isNotEmpty) await database.execute(statement.trim());
+    }
   }
 
-  final DbInfo dbInfo = (
-    dbName: 'school',
-    dbVersion: 5,
-    queryFileName:
-        'packages/schools/asset/queries/create_school_table_queries.sql'
-  );
+  // Version 5 retains the existing schema. Add versioned migrations here.
+  static Future<void> upgradeSchema(
+      DatabaseSession database, int oldVersion, int newVersion) async {}
 
   @override
   List<String> get supportedPaths =>
       [Urls.schools, Urls.schoolDetails, Urls.students];
 
   @override
-  Future<bool> initializeDbIfNot() async {
-    return await super.initializeDb(dbInfo);
-  }
-
-  @override
   Future<Response> performCrudOperation(RequestOptions options) async {
-    await initializeDbIfNot();
-
     switch (requestType(options.method)) {
       case RequestType.get:
         return performGetOperation(options);
@@ -71,7 +65,7 @@ class SchoolsDbHandler extends DbHandler {
 
     if (dbName != null) {
       await dbHandler.deleteRecord(
-          tableName: dbName, columnName: DbConstants.idColumnName, ids: [id]);
+          tableName: dbName, columnName: DbConstants.idColumnName, value: id);
 
       /// Storing the data locally
       if (!options.notRequiredToStoreInQueue) {
@@ -91,20 +85,18 @@ class SchoolsDbHandler extends DbHandler {
   @override
   Future<Response> performGetOperation(RequestOptions options) async {
     if (options.path.contains(Urls.schools)) {
-      List<Map<String, dynamic>>? schools =
+      List<Map<String, Object?>> schools =
           await dbHandler.query(SchoolDbConstants.schoolsTableName);
-      return Response(
-          requestOptions: options, data: schools ?? [], statusCode: 200);
+      return Response(requestOptions: options, data: schools, statusCode: 200);
     } else if (options.path.contains(Urls.schoolDetails)) {
-      List<Map<String, dynamic>>? schoolDetailsList = await dbHandler.query(
+      List<Map<String, Object?>> schoolDetailsList = await dbHandler.query(
           SchoolDbConstants.schoolDetailsTableName,
           columnName: DbConstants.idColumnName,
-          ids: [options.path.split('/').last.split('.').first]);
+          value: options.path.split('/').last.split('.').first);
 
-      Map<String, dynamic>? schoolDetails =
-          schoolDetailsList?.isNotEmpty ?? false
-              ? Map<String, dynamic>.from(schoolDetailsList?.first ?? {})
-              : null;
+      Map<String, dynamic>? schoolDetails = schoolDetailsList.isNotEmpty
+          ? Map<String, dynamic>.from(schoolDetailsList.first)
+          : null;
       schoolDetails?['hostelAvailability'] =
           schoolDetails['hostelAvailability'] == 1 ? true : false;
 
@@ -114,19 +106,21 @@ class SchoolsDbHandler extends DbHandler {
       var paths = options.path.split('/');
       if (paths.length >= 2 &&
           paths[paths.length - 2].contains(Urls.students)) {
-        List<Map<String, dynamic>>? students = await dbHandler.query(
+        List<Map<String, Object?>> students = await dbHandler.query(
             SchoolDbConstants.studentsTableName,
             columnName: SchoolDbConstants.schoolIdColumnName,
-            ids: [paths.last.split('.').first]);
+            value: paths.last.split('.').first);
         return Response(
-            requestOptions: options, data: students ?? [], statusCode: 200);
+            requestOptions: options, data: students, statusCode: 200);
       } else {
-        List<Map<String, dynamic>>? students = await dbHandler.query(
+        List<Map<String, Object?>> students = await dbHandler.query(
             SchoolDbConstants.studentsTableName,
             columnName: DbConstants.idColumnName,
-            ids: [paths.last.split('.').first]);
+            value: paths.last.split('.').first);
         return Response(
-            requestOptions: options, data: students?.first, statusCode: 200);
+            requestOptions: options,
+            data: students.isEmpty ? null : students.first,
+            statusCode: 200);
       }
     }
 
@@ -154,7 +148,9 @@ class SchoolsDbHandler extends DbHandler {
 
     if (tableName != null) {
       var body = options.data[options.data.keys.first];
-      await dbHandler.insertData(tableName, body);
+      await dbHandler.insertData(
+          tableName, Map<String, Object?>.from(body as Map),
+          conflict: DatabaseConflict.replace);
 
       if (!(options.notRequiredToStoreInQueue)) {
         await CommonDbHandler().insertQueueItem(options);
@@ -190,7 +186,6 @@ class SchoolsDbHandler extends DbHandler {
 
     if (tableName != null && options.data is Map) {
       List<Map<String, dynamic>> items = <Map<String, dynamic>>[];
-      await dbHandler.deleteTableData(tableName);
 
       items = (options.data as Map<String, dynamic>)
           .entries
@@ -206,7 +201,10 @@ class SchoolsDbHandler extends DbHandler {
         items = innerList;
       }
 
-      await dbHandler.insertBulkData(tableName, items);
+      await dbHandler.transaction((database) async {
+        await database.deleteTableData(tableName!);
+        await database.insertBulkData(tableName!, items);
+      });
       return Response(requestOptions: options, data: true, statusCode: 200);
     }
 
@@ -219,14 +217,19 @@ class SchoolsDbHandler extends DbHandler {
 
   @override
   Future<bool> deleteOutdatedData(int millisecondsSinceEpoch) async {
-    await initializeDbIfNot();
-    await dbHandler.deleteTableRowsBasedOnTheDate(millisecondsSinceEpoch);
+    for (final table in [
+      SchoolDbConstants.schoolsTableName,
+      SchoolDbConstants.schoolDetailsTableName,
+      SchoolDbConstants.studentsTableName
+    ]) {
+      await dbHandler.deleteBefore(
+          table, 'updatedDate', millisecondsSinceEpoch);
+    }
     return true;
   }
 
   @override
   Future<bool> resetDataBase() async {
-    await initializeDbIfNot();
-    return await dbHandler.resetDataBase();
+    return await dbHandler.clearAllTables();
   }
 }

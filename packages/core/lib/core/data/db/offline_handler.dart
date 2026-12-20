@@ -1,14 +1,12 @@
-import 'dart:async';
 import 'dart:convert';
-import 'dart:isolate';
 
 import 'package:app_core/analytics_exception_handler/custom_exception.dart';
 import 'package:app_core/analytics_exception_handler/error_reporting.dart';
 import 'package:app_core/analytics_exception_handler/exception_handler.dart';
 import 'package:app_core/core/data/db/db_config_repository.dart';
 import 'package:app_core/core/data/db/db_handler_registry.dart';
-import 'package:app_core/core/data/db/dumping_offline_data.dart';
 import 'package:app_core/core/data/db/module_db_handler/common_db_handler.dart';
+import 'package:app_core/core/data/db/offline_data_importer.dart';
 import 'package:app_core/core/data/models/queue_item/queue_item.dart';
 import 'package:app_core/core/data/network/network_client.dart';
 import 'package:app_core/core/data/utils/db_constants.dart';
@@ -18,24 +16,36 @@ import 'package:app_core/core/routing/routing_exports.dart';
 import 'package:app_core/core/utils/enums_type_def.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/services.dart';
-import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:rxdart/subjects.dart';
 
-class OfflineHandler {
-  late DbHandlerRegistry _registry;
+abstract class OfflineHandler {
+  final DbHandlerRegistry _registry;
+  final DbConfigRepository _dbConfig;
+  final CommonDbHandler queue;
+  final NetworkClient Function() networkClient;
+
+  OfflineHandler({
+    required DbHandlerRegistry registry,
+    required DbConfigRepository config,
+    required this.queue,
+    required this.networkClient,
+    OfflineDataImporter? importer,
+  })  : _registry = registry,
+        _dbConfig = config,
+        _importer = importer;
+
+  final OfflineDataImporter? _importer;
+
+  DbHandlerRegistry get registry => _registry;
+  DbConfigRepository get config => _dbConfig;
+  OfflineDataImporter? get importer => _importer;
+
+  bool get canImportOfflineData => _importer != null;
 
   var queueItemsCount = BehaviorSubject<int>.seeded(0);
   var dumpingOfflineDataStatus =
       BehaviorSubject<OfflineDumpingStatus>.seeded(null);
-
-  /// Initialize the registry — call this at app startup
-  void initialize(DbHandlerRegistry registry) {
-    _registry = registry;
-  }
-
-  DbConfigRepository get _dbConfig => GetIt.instance<DbConfigRepository>();
 
   /// Handle the request which is from the interceptor
   Future<void> handleRequest(RequestOptions options, dynamic handler) async {
@@ -89,7 +99,7 @@ class OfflineHandler {
     var queueItems = <QueueItem>[];
 
     /// Fetching queue items from local DB
-    Response queueItemsResponse = await CommonDbHandler().performCrudOperation(
+    Response queueItemsResponse = await queue.performCrudOperation(
         RequestOptions(
             method: RequestType.get.name, path: DbConstants.queueItems));
 
@@ -114,20 +124,24 @@ class OfflineHandler {
 
     /// Uploading the queue items one by one to the server
     for (var queueItem in queueItems) {
+      if (_registry.findHandler(queueItem.path) == null) continue;
       var requestType = HelperMethods.enumFromString(
           RequestType.values, queueItem.methodType.toLowerCase());
 
       try {
-        await GetIt.instance<NetworkClient>().makeRequest(
+        final result = await networkClient().makeRequest(
             url: queueItem.path,
             method: requestType ?? RequestType.get,
             body: queueItem.body,
             queryParameters: queueItem.queryParams,
             extras: {DbConstants.isFromQueue: true});
 
+        if (result.isLeft()) continue;
+        status = true;
+
         /// Deleting item from queue table
         if (queueItem.queueId != null) {
-          await CommonDbHandler().deleteQueueItem(queueItem.queueId!);
+          await queue.deleteQueueItem(queueItem.queueId!);
         }
 
         /// Deleting items from offline db
@@ -156,64 +170,37 @@ class OfflineHandler {
     return status;
   }
 
-  /// Store offline data from the server
   Future<bool> dumpOfflineData() async {
-    var status = false;
-    final receivePort = ReceivePort();
+    final importer = _importer;
+    if (importer == null || dumpingOfflineDataStatus.value != null)
+      return false;
 
-    try {
-      dumpingOfflineDataStatus.asBroadcastStream();
-      dumpingOfflineDataStatus
-          .add((title: 'Checking for Existing Sync Data...', percentage: 0));
-
-      if ((await updateQueueItemsCount()) > 0) await syncData();
-
-      dumpingOfflineDataStatus
-          .add((title: 'Loading Zip File.......', percentage: 10));
-
-      RootIsolateToken rootIsolateToken = RootIsolateToken.instance!;
-      var completer = Completer();
-
-      /// Loading Zip Data
-      ByteData byteData = await rootBundle.load("asset/school_data.zip");
-
-      await Isolate.spawn(DumpingOfflineData.dumpOfflineData,
-          [receivePort.sendPort, rootIsolateToken, byteData]);
-
-      /// Listening to the Dumping status
-      receivePort.listen((message) {
-        if (message == 'success') {
-          completer.complete();
-        } else {
-          dumpingOfflineDataStatus
-              .add((title: message.title, percentage: message.percentage));
-        }
-      });
-
-      /// Once data dumping is success or failure this future is completed
-      await completer.future;
-
-      dumpingOfflineDataStatus
-          .add((title: 'Successfully Dumped.......', percentage: 100));
-      await Future.delayed(const Duration(seconds: 1));
-
-      /// Delay is added for better experience
-      status = true;
-    } catch (e) {
-      status = false;
-    } finally {
-      dumpingOfflineDataStatus.add(null);
-      receivePort.close();
+    void report(String title, int percentage) {
+      dumpingOfflineDataStatus.add((title: title, percentage: percentage));
     }
 
-    return status;
+    try {
+      report('Checking for pending sync data', 0);
+      if (await updateQueueItemsCount() > 0) await syncData();
+      await importer(report);
+      report('Offline data imported', 100);
+      return true;
+    } catch (error, stackTrace) {
+      ReportError.errorLog(error, stackTrace);
+      report('Offline data import failed',
+          dumpingOfflineDataStatus.value?.percentage ?? 0);
+      return false;
+    } finally {
+      await Future<void>.delayed(const Duration(seconds: 1));
+      dumpingOfflineDataStatus.add(null);
+    }
   }
 
   /// Update the Queue item count in UI
   Future<int> updateQueueItemsCount() async {
     var count = 0;
     try {
-      count = await CommonDbHandler().queueItemsCount();
+      count = await queue.queueItemsCount();
       queueItemsCount.add(count);
     } catch (e, s) {
       ReportError.errorLog(e, s);
@@ -243,12 +230,17 @@ class OfflineHandler {
     }
   }
 
+  Future<void> dispose() async {
+    await queueItemsCount.close();
+    await dumpingOfflineDataStatus.close();
+  }
+
   /// Erase all database data
   Future<void> eraseAllDatabaseData() async {
     for (var handler in _registry.allHandlers) {
       await handler.resetDataBase();
     }
-    await CommonDbHandler().resetDataBase();
+    await queue.resetDataBase();
     debugPrint('Erased all the data');
   }
 }

@@ -19,26 +19,53 @@ class SchoolModuleWrapperPage extends StatefulWidget {
 }
 
 class _SchoolModuleWrapperPageState extends State<SchoolModuleWrapperPage> {
+  late Future<void> _initialization;
+
   @override
   void initState() {
-    SchoolsInjectionModule().registerDependencies();
     super.initState();
+    _initialization = SchoolsInjectionModule().registerDependencies();
   }
 
   @override
   Widget build(BuildContext context) {
     var injector = GetIt.instance;
 
-    return FeatureDiscovery.withProvider(
-      persistenceProvider: const NoPersistenceProvider(),
-      child: MultiBlocProvider(
-        providers: [
-          BlocProvider(create: (_) => injector<SchoolsCubit>()),
-          BlocProvider(create: (_) => injector<SchoolDetailsBloc>()),
-          BlocProvider(create: (_) => injector<StudentsBloc>()),
-        ],
-        child: widget.child,
-      ),
+    return FutureBuilder<void>(
+      future: _initialization,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState != ConnectionState.done) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        if (snapshot.hasError) {
+          return Center(
+              child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text('Unable to initialize Schools.'),
+              TextButton(
+                  onPressed: () {
+                    setState(() {
+                      _initialization =
+                          SchoolsInjectionModule().registerDependencies();
+                    });
+                  },
+                  child: const Text('Retry')),
+            ],
+          ));
+        }
+        return FeatureDiscovery.withProvider(
+          persistenceProvider: const NoPersistenceProvider(),
+          child: MultiBlocProvider(
+            providers: [
+              BlocProvider(create: (_) => injector<SchoolsCubit>()),
+              BlocProvider(create: (_) => injector<SchoolDetailsBloc>()),
+              BlocProvider(create: (_) => injector<StudentsBloc>()),
+            ],
+            child: widget.child,
+          ),
+        );
+      },
     );
   }
 }
