@@ -81,5 +81,3 @@ dependencies:
 flutter:
   generate: true
   uses-material-design: true
-  assets:
-    - lib/core/data/db/queries/

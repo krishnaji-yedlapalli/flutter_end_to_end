@@ -7,7 +7,9 @@ import 'package:liquid_progress_indicator_v2/liquid_progress_indicator.dart';
 import 'package:ui_kit/mixins/mixins.dart';
 
 class DumpingStatusView extends StatefulWidget {
-  const DumpingStatusView({super.key});
+  const DumpingStatusView({super.key, this.offlineHandler});
+
+  final OfflineHandler? offlineHandler;
 
   @override
   State<DumpingStatusView> createState() => _DumpingStatusViewState();
@@ -15,7 +17,8 @@ class DumpingStatusView extends StatefulWidget {
 
 class _DumpingStatusViewState extends State<DumpingStatusView>
     with CustomDialogs, HelperWidget {
-  OfflineHandler get _offlineHandler => GetIt.instance<OfflineHandler>();
+  OfflineHandler get _offlineHandler =>
+      widget.offlineHandler ?? GetIt.instance<OfflineHandler>();
 
   @override
   void initState() {
@@ -39,26 +42,7 @@ class _DumpingStatusViewState extends State<DumpingStatusView>
   Widget _buildView() {
     return Padding(
       padding: const EdgeInsets.all(8.0),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          _buildStreamBuilder(),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 8),
-            child: RichText(
-                text: const TextSpan(children: [
-              TextSpan(
-                  text: 'Note :',
-                  style: TextStyle(
-                      fontWeight: FontWeight.bold, color: Colors.black)),
-              TextSpan(
-                  text:
-                      ' In dumping process, we extract huge amounts of school and student data from a zip file and store it in a local database. This entire process runs in an isolate, ensuring a smoother experience without cluttering the UI screen with unnecessary details.',
-                  style: TextStyle(color: Colors.black))
-            ])),
-          )
-        ],
-      ),
+      child: _buildStreamBuilder(),
     );
   }
 

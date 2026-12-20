@@ -1,11 +1,12 @@
 import 'package:app_core/core/data/db/db_config_repository.dart';
 import 'package:app_core/core/data/db/db_handler.dart';
 import 'package:app_core/core/data/db/db_handler_registry.dart';
-import 'package:app_core/core/data/db/module_db_handler/common_db_handler.dart';
+import 'package:app_core/core/data/db/pending_request_store.dart';
 import 'package:app_core/core/data/db/sqlite_database.dart';
 import 'package:app_core/core/data/utils/abstract_db_handler.dart';
 import 'package:app_core/core/device/config/device_configurations.dart';
 import 'package:get_it/get_it.dart';
+import 'package:sample_latest/core/offline/data/sqlite_pending_request_store.dart';
 
 class OfflineInjectionModule {
   OfflineInjectionModule._();
@@ -29,16 +30,17 @@ class OfflineInjectionModule {
       final database = await SqliteDatabase.open(
         name: 'common',
         version: 5,
-        onCreate: CommonDbHandler.createSchema,
-        onUpgrade: CommonDbHandler.upgradeSchema,
+        onCreate: SqlitePendingRequestStore.createSchema,
+        onUpgrade: SqlitePendingRequestStore.upgradeSchema,
       );
       _injector.registerSingleton<AppDatabase>(database,
           instanceName: 'offline.queue',
           dispose: (database) => database.close());
     }
-    if (!_injector.isRegistered<CommonDbHandler>()) {
-      _injector.registerSingleton<CommonDbHandler>(CommonDbHandler.withDatabase(
-          _injector<AppDatabase>(instanceName: 'offline.queue')));
+    if (!_injector.isRegistered<PendingRequestStore>()) {
+      _injector.registerSingleton<PendingRequestStore>(
+          SqlitePendingRequestStore(
+              _injector<AppDatabase>(instanceName: 'offline.queue')));
     }
     await _registerRepository();
     _registerDbHandlers(handlers);

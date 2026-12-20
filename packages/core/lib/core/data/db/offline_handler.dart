@@ -1,13 +1,10 @@
-import 'dart:convert';
-
 import 'package:app_core/analytics_exception_handler/custom_exception.dart';
 import 'package:app_core/analytics_exception_handler/error_reporting.dart';
 import 'package:app_core/analytics_exception_handler/exception_handler.dart';
 import 'package:app_core/core/data/db/db_config_repository.dart';
 import 'package:app_core/core/data/db/db_handler_registry.dart';
-import 'package:app_core/core/data/db/module_db_handler/common_db_handler.dart';
 import 'package:app_core/core/data/db/offline_data_importer.dart';
-import 'package:app_core/core/data/models/queue_item/queue_item.dart';
+import 'package:app_core/core/data/db/pending_request_store.dart';
 import 'package:app_core/core/data/network/network_client.dart';
 import 'package:app_core/core/data/utils/db_constants.dart';
 import 'package:app_core/core/data/utils/service_enums_typedef.dart';
@@ -22,7 +19,7 @@ import 'package:rxdart/subjects.dart';
 abstract class OfflineHandler {
   final DbHandlerRegistry _registry;
   final DbConfigRepository _dbConfig;
-  final CommonDbHandler queue;
+  final PendingRequestStore queue;
   final NetworkClient Function() networkClient;
 
   OfflineHandler({
@@ -96,21 +93,7 @@ abstract class OfflineHandler {
     /// checking whether queue data is present or not
     if (await updateQueueItemsCount() <= 0) return status;
 
-    var queueItems = <QueueItem>[];
-
-    /// Fetching queue items from local DB
-    Response queueItemsResponse = await queue.performCrudOperation(
-        RequestOptions(
-            method: RequestType.get.name, path: DbConstants.queueItems));
-
-    for (var a in queueItemsResponse.data) {
-      var queueItem = Map<String, dynamic>.from(a);
-      if (queueItem['body'] != null) {
-        queueItem['body'] = jsonDecode(queueItem['body']);
-      }
-      queueItem['queryParams'] = jsonDecode(queueItem['queryParams']);
-      queueItems.add(QueueItem.fromJson(queueItem));
-    }
+    final queueItems = await queue.readAll();
 
     /// Sorting the queue items based on the priority order
     queueItems.sort(
@@ -141,7 +124,7 @@ abstract class OfflineHandler {
 
         /// Deleting item from queue table
         if (queueItem.queueId != null) {
-          await queue.deleteQueueItem(queueItem.queueId!);
+          await queue.delete(queueItem.queueId!);
         }
 
         /// Deleting items from offline db
@@ -172,8 +155,9 @@ abstract class OfflineHandler {
 
   Future<bool> dumpOfflineData() async {
     final importer = _importer;
-    if (importer == null || dumpingOfflineDataStatus.value != null)
+    if (importer == null || dumpingOfflineDataStatus.value != null) {
       return false;
+    }
 
     void report(String title, int percentage) {
       dumpingOfflineDataStatus.add((title: title, percentage: percentage));
@@ -200,7 +184,7 @@ abstract class OfflineHandler {
   Future<int> updateQueueItemsCount() async {
     var count = 0;
     try {
-      count = await queue.queueItemsCount();
+      count = await queue.count();
       queueItemsCount.add(count);
     } catch (e, s) {
       ReportError.errorLog(e, s);
@@ -240,7 +224,7 @@ abstract class OfflineHandler {
     for (var handler in _registry.allHandlers) {
       await handler.resetDataBase();
     }
-    await queue.resetDataBase();
+    await queue.clear();
     debugPrint('Erased all the data');
   }
 }

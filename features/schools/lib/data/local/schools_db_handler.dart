@@ -1,6 +1,7 @@
 import 'package:app_core/analytics_exception_handler/custom_exception.dart';
 import 'package:app_core/core/data/db/db_handler.dart';
-import 'package:app_core/core/data/db/module_db_handler/common_db_handler.dart';
+import 'package:app_core/core/data/db/pending_request_store.dart';
+import 'package:app_core/core/data/models/queue_item/queue_item.dart';
 import 'package:app_core/core/data/urls.dart';
 import 'package:app_core/core/data/utils/abstract_db_handler.dart';
 import 'package:app_core/core/data/utils/db_constants.dart';
@@ -10,7 +11,20 @@ import 'package:dio/dio.dart';
 import 'package:flutter/services.dart';
 
 class SchoolsDbHandler extends DbHandler {
-  SchoolsDbHandler(super.dbHandler);
+  SchoolsDbHandler(super.dbHandler, {required this.queue});
+
+  final PendingRequestStore queue;
+
+  Future<void> _enqueue(RequestOptions options) async {
+    options.isFromQueueItem = true;
+    await queue.enqueue(QueueItem(options.path, options.method,
+        body: options.data,
+        id: options.data is Map && options.data.keys.isNotEmpty
+            ? options.data.keys.first
+            : null,
+        queryParams: options.queryParameters,
+        priority: options.priority));
+  }
 
   static Future<void> createSchema(DatabaseSession database) async {
     final sql = await rootBundle.loadString(
@@ -69,7 +83,7 @@ class SchoolsDbHandler extends DbHandler {
 
       /// Storing the data locally
       if (!options.notRequiredToStoreInQueue) {
-        await CommonDbHandler().insertQueueItem(options);
+        await _enqueue(options);
       }
     } else {
       throw DioException(
@@ -153,7 +167,7 @@ class SchoolsDbHandler extends DbHandler {
           conflict: DatabaseConflict.replace);
 
       if (!(options.notRequiredToStoreInQueue)) {
-        await CommonDbHandler().insertQueueItem(options);
+        await _enqueue(options);
       }
       return Response(
           requestOptions: options, data: options.data, statusCode: 200);

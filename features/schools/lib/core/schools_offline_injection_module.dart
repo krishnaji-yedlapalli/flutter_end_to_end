@@ -1,8 +1,8 @@
 import 'package:app_core/core/data/db/db_config_repository.dart';
 import 'package:app_core/core/data/db/db_handler.dart';
 import 'package:app_core/core/data/db/db_handler_registry.dart';
-import 'package:app_core/core/data/db/module_db_handler/common_db_handler.dart';
 import 'package:app_core/core/data/db/offline_handler.dart';
+import 'package:app_core/core/data/db/pending_request_store.dart';
 import 'package:app_core/core/data/db/sqlite_database.dart';
 import 'package:app_core/core/data/network/network_client.dart';
 import 'package:app_core/core/data/network/network_injection_module.dart';
@@ -35,7 +35,8 @@ class SchoolsOfflineInjectionModule {
     }
     if (!_injector.isRegistered<SchoolsDbHandler>()) {
       _injector.registerSingleton<SchoolsDbHandler>(SchoolsDbHandler(
-          _injector<AppDatabase>(instanceName: _databaseName)));
+          _injector<AppDatabase>(instanceName: _databaseName),
+          queue: _injector<PendingRequestStore>()));
     }
     final handler = _injector<SchoolsDbHandler>();
     if (!_injector.isRegistered<SchoolsOfflineHandler>()) {
@@ -43,7 +44,7 @@ class SchoolsOfflineInjectionModule {
       final offline = SchoolsOfflineHandler(
         registry: registry,
         config: _injector<DbConfigRepository>(),
-        queue: _injector<CommonDbHandler>(),
+        queue: _injector<PendingRequestStore>(),
         networkClient: () =>
             _injector<NetworkClient>(instanceName: NetworkClientName.firebase),
         importer: SchoolsArchiveImporter(handler).importData,
