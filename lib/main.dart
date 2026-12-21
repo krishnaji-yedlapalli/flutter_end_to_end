@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:ui';
 
@@ -18,6 +19,7 @@ import 'package:app_core/core/splash/splash_screen.dart';
 import 'package:app_core/core/theme/theme.dart';
 import 'package:app_core/core/utils/connectivity_handler.dart';
 import 'package:app_core/l10n/app_localizations.dart';
+import 'package:app_offline/app_offline.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -27,6 +29,7 @@ import 'package:loader_overlay/loader_overlay.dart';
 import 'package:provider/provider.dart';
 import 'package:sample_latest/core/offline/offline_injection_module.dart';
 import 'package:sample_latest/core/routing/routing.dart';
+import 'package:schools/data/offline/schools_offline_module.dart';
 import 'package:ui_kit/presentation/provider/common_provider.dart';
 
 import 'core/environment/flavor_configurations.dart';
@@ -75,6 +78,8 @@ Future<void> _initializeApp(VoidCallback startNotifications) async {
 
   // Register network layer dependencies
   await NetworkInjectionModule.registerDependencies();
+  SchoolsOfflineModule().register(GetIt.I<OfflineManager>());
+  GetIt.I<OfflineManager>().start();
 
   // Register kiosk service dependencies
   if (!kIsWeb && Platform.isLinux) {
@@ -146,8 +151,7 @@ class _AppRootState extends State<AppRoot> {
           _notifications?.attachRouter(Routing.onNotificationOpened);
         }
 
-        _stopWaitingForRouter =
-            () => delegate.removeListener(attachWhenReady);
+        _stopWaitingForRouter = () => delegate.removeListener(attachWhenReady);
         delegate.addListener(attachWhenReady);
         attachWhenReady();
       });
@@ -181,10 +185,20 @@ class MyApp extends StatefulWidget {
 }
 
 class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
+  StreamSubscription<OfflineEvent>? _offlineEvents;
+
   @override
   void initState() {
     WidgetsBinding.instance.addObserver(this);
     super.initState();
+    _offlineEvents = GetIt.I<OfflineManager>().events.listen((event) {
+      if (event is! OperationQueued) return;
+      final context = NavigationKeys.navigatorKey.currentContext;
+      if (context == null) return;
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        const SnackBar(content: Text('Saved offline, will sync')),
+      );
+    });
 
     // Enter kiosk mode on Linux platform after the first frame is rendered.
     if (!kIsWeb && Platform.isLinux) {
@@ -196,6 +210,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
 
   @override
   void dispose() {
+    _offlineEvents?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
