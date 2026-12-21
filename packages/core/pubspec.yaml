@@ -22,12 +22,9 @@ dependencies:
   http_certificate_pinning:
 
   # Database / Storage
-  sqflite:
-  path:
   path_provider:
   shared_preferences:
   flutter_secure_storage:
-  archive:
 
   # Firebase
   firebase_core:

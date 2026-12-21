@@ -1,14 +1,16 @@
+import 'dart:async';
 import 'dart:ui';
 
-import 'package:app_core/core/data/db/offline_handler.dart';
 import 'package:app_core/core/firebase/config/remote_config_keys.dart';
 import 'package:app_core/core/firebase/config/remote_config_scope.dart';
 import 'package:app_core/core/utils/connectivity_handler.dart';
 import 'package:app_core/core/utils/enums_type_def.dart';
+import 'package:app_offline/app_offline.dart';
 import 'package:feature_discovery_module/home_feature_discovery.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
+import 'package:ui_kit/presentation/widgets/offline/offline_sync_button.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'widgets/app_version_text.dart';
@@ -17,7 +19,6 @@ import 'widgets/home_grid.dart';
 import 'widgets/remote_config_override_dialog.dart';
 
 // import 'package:app_update_feature/core/app_update_startup_check.dart';
-
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({required this.routeFor, super.key});
@@ -30,6 +31,7 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   late final AppLifecycleListener _lifeCycleListener;
+  StreamSubscription<bool>? _connectivitySubscription;
 
   // GlobalKey offlineBannerKey = GlobalKey();
 
@@ -54,7 +56,7 @@ class _HomeScreenState extends State<HomeScreen> {
       showFeatureDiscovery();
     });
 
-    ConnectivityHandler()
+    _connectivitySubscription = ConnectivityHandler()
         .connectionChangeStatusController
         .stream
         .listen((connected) {
@@ -78,6 +80,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   void dispose() {
+    _connectivitySubscription?.cancel();
     _lifeCycleListener.dispose();
     super.dispose();
   }
@@ -150,21 +153,7 @@ class _HomeScreenState extends State<HomeScreen> {
   void _buildNetworkConnectivityStatus() {
     ScaffoldMessenger.of(context).showMaterialBanner(MaterialBanner(
       // key: offlineBannerKey,
-      leading: StreamBuilder<int>(
-        stream: GetIt.instance.isRegistered<OfflineHandler>()
-            ? GetIt.instance<OfflineHandler>().queueItemsCount.stream
-            : null,
-        initialData: 0,
-        builder: (context, snapshot) => Badge(
-          label: Text('${snapshot.data ?? 0}'),
-          child: TextButton(
-            onPressed: GetIt.instance.isRegistered<OfflineHandler>()
-                ? GetIt.instance<OfflineHandler>().syncData
-                : null,
-            child: const Text('Sync'),
-          ),
-        ),
-      ),
+      leading: OfflineSyncButton(manager: GetIt.I<OfflineManager>()),
       content: const Align(alignment: Alignment.center, child: Text('Offline')),
       actions: const [
         Text('Retry',

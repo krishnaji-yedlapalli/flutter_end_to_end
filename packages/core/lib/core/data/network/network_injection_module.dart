@@ -1,6 +1,5 @@
 import 'package:app_core/core/data/cache/cache_config.dart';
 import 'package:app_core/core/data/interceptors/auth_interceptor.dart';
-import 'package:app_core/core/data/interceptors/interceptor.dart';
 import 'package:app_core/core/data/interceptors/ssl_pinning.dart';
 import 'package:app_core/core/data/interceptors/ssl_pinning_config.dart';
 import 'package:app_core/core/data/interceptors/token_refresh_interceptor.dart';
@@ -12,7 +11,6 @@ import 'package:app_core/core/data/token/token_storage.dart';
 import 'package:app_core/core/data/token/token_storage_impl.dart';
 import 'package:app_core/core/data/urls.dart';
 import 'package:dio/dio.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get_it/get_it.dart';
 
@@ -52,7 +50,6 @@ class NetworkInjectionModule {
     // 2. Build shared interceptors (auth + token refresh + cache)
     //    SSL pinning is NOT shared — each host gets its own pinning interceptor.
     List<Interceptor> buildCommonInterceptors() => [
-          if (!kIsWeb) RequestBypassInterceptor(),
           AuthInterceptor(tokenStorage),
           TokenRefreshInterceptor(
             tokenStorage: tokenStorage,

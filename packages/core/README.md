@@ -225,3 +225,9 @@ All 14 feature modules depend on this package:
 
 - [Root README](../../README.md)
 - [UI Kit Package](../ui_kit/README.md)
+
+## Offline integration
+
+Reusable offline storage and syncing now live in `app_offline`
+(`../offline`). `app_core` provides the connectivity monitor and `TypedError`
+contract consumed by that package.

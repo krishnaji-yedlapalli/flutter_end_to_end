@@ -358,3 +358,11 @@ Workspace analysis runs once at the root. The workspace format check reads Git-t
 
 - 🧩 **FFI (Foreign Function Interface)**  
   Add native C/C++/Rust bindings for performance-critical features.
+
+## Offline support
+
+`packages/offline` owns the local SQLite database, global sync queue, retry
+engine, and offline settings. Schools is registered at app startup as the first
+consumer. See [`packages/offline/README.md`](packages/offline/README.md) for the
+feature integration contract. Offline mode is available on Android, iOS,
+macOS, Linux, and Windows; web uses remote data only.

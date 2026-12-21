@@ -24,6 +24,7 @@ environment:
 
 workspace:
   - packages/core
+  - packages/offline
   - packages/ui_kit
   - features/schools
   - features/feature_localization
@@ -69,6 +70,8 @@ dependencies:
   # Core infrastructure package
   app_core:
     path: packages/core
+  app_offline:
+    path: packages/offline
 
   # Feature packages — listed as dependencies so Flutter bundles their assets.
   # Assets are declared and maintained within each feature package's own pubspec.yaml.
@@ -200,7 +203,6 @@ flutter:
 
   # To add assets to your application, add an assets section, like this:
   assets:
-     - asset/queries/create_common_tables_queries.sql
      - asset/exception_error/
      - asset/icons/discover.png
      - asset/sound_effects/
@@ -249,13 +251,5 @@ flutter:
         - macos
         - ios
         - android
-     - path: asset/gifs/waiting.gif
-       platforms:
-        - macos
-        - ios
-        - android
-     - path: asset/gifs/happy.gif
-       platforms:
-        - macos
-        - ios
-        - android
+        - windows
+        - linux

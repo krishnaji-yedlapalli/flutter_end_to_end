@@ -1,7 +1,5 @@
 import 'dart:async';
 
-import 'package:app_core/core/data/interceptors/interceptor.dart';
-import 'package:app_core/core/data/utils/db_constants.dart';
 import 'package:dio/dio.dart';
 
 import 'urls.dart';
@@ -15,9 +13,7 @@ class BaseService {
   static BaseService instance = BaseService._internal();
   final Dio dio = Dio();
 
-  BaseService._internal() {
-    dio.interceptors.add(RequestBypassInterceptor());
-  }
+  BaseService._internal();
 
   Future<dynamic> makeRequest<T>(
       {required String url,
@@ -27,13 +23,9 @@ class BaseService {
       Map<String, dynamic>? queryParameters,
       Map<String, String>? headers,
       RequestType method = RequestType.get,
-      Map<String, dynamic> extras = const {},
-      bool isOfflineApi = true,
-      bool isFromQueue = false}) async {
+      Map<String, dynamic> extras = const {}}) async {
     dio.options.baseUrl = baseUrl ?? Urls.baseUrl;
     dio.options.extra.addAll(extras);
-    dio.options.extra[DbConstants.isOfflineApi] = isOfflineApi;
-    dio.options.extra[DbConstants.isFromQueue] = isFromQueue;
 
     if (headers != null) dio.options.headers.addAll(headers);
 

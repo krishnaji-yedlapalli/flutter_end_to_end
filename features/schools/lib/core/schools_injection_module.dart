@@ -1,10 +1,4 @@
-import 'package:app_core/core/data/interceptors/interceptor.dart';
-import 'package:app_core/core/data/network/network_client.dart';
-import 'package:app_core/core/data/network/network_injection_module.dart';
 import 'package:get_it/get_it.dart';
-import 'package:schools/core/schools_offline_injection_module.dart';
-import 'package:schools/data/local/schools_offline_handler.dart';
-import 'package:schools/data/network/schools_offline_failure_policy.dart';
 import 'package:schools/shared/models/school_executed_task_model.dart';
 
 import '../data/repository/repository.dart';
@@ -22,8 +16,6 @@ class SchoolsInjectionModule {
 
   factory SchoolsInjectionModule() => _instance;
 
-  static const _clientName = 'schools.firebase';
-
   final GetIt injector = GetIt.instance;
 
   Future<void>? _registration;
@@ -32,7 +24,6 @@ class SchoolsInjectionModule {
       _registration ??= _register().whenComplete(() => _registration = null);
 
   Future<void> _register() async {
-    await SchoolsOfflineInjectionModule().registerDependencies();
     _registerCore();
     _registerRepositories();
     _registerUseCases();
@@ -50,36 +41,18 @@ class SchoolsInjectionModule {
   }
 
   void _registerRepositories() {
-    if (!injector.isRegistered<NetworkClient>(instanceName: _clientName)) {
-      injector.registerLazySingleton<NetworkClient>(
-        () => injector<NetworkClient>(instanceName: NetworkClientName.firebase)
-            .createJourneyClient(overrideInterceptors: {
-          RequestBypassInterceptor: RequestBypassInterceptor(
-            canHandleConnectionFailure: schoolsSupportsOfflineFallback,
-            offlineHandler: injector.isRegistered<SchoolsOfflineHandler>()
-                ? injector<SchoolsOfflineHandler>()
-                : null,
-          ),
-        }),
-        instanceName: _clientName,
-        dispose: (client) => client.dispose(),
-      );
-    }
-
-    NetworkClient networkClient() =>
-        injector<NetworkClient>(instanceName: _clientName);
-
     if (!injector.isRegistered<SchoolRepository>()) {
-      injector.registerLazySingleton<SchoolRepository>(
-          () => SchoolsRepositoryImpl(networkClient()));
+      injector.registerLazySingleton<SchoolRepository>(() =>
+          SchoolsRepositoryImpl(injector(), injector(), injector(), injector(),
+              injector(), injector(), injector()));
     }
     if (!injector.isRegistered<SchoolDetailsRepository>()) {
-      injector.registerLazySingleton<SchoolDetailsRepository>(
-          () => SchoolsDetailsRepositoryImpl(networkClient()));
+      injector.registerLazySingleton<SchoolDetailsRepository>(() =>
+          SchoolsDetailsRepositoryImpl(injector(), injector(), injector()));
     }
     if (!injector.isRegistered<StudentsRepository>()) {
       injector.registerLazySingleton<StudentsRepository>(
-          () => StudentsRepositoryImpl(networkClient()));
+          () => StudentsRepositoryImpl(injector(), injector(), injector()));
     }
   }
 
@@ -158,6 +131,5 @@ class SchoolsInjectionModule {
     await injector.unregister<StudentsBloc>();
     await injector.unregister<SchoolsCubit>();
     await injector.unregister<SchoolDetailsBloc>();
-    await injector.unregister<NetworkClient>(instanceName: _clientName);
   }
 }

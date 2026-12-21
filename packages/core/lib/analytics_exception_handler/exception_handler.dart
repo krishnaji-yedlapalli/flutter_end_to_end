@@ -1,7 +1,7 @@
 import 'dart:io';
 
-import 'package:app_core/analytics_exception_handler/custom_exception.dart';
 import 'package:app_core/analytics_exception_handler/error_reporting.dart';
+import 'package:app_core/analytics_exception_handler/typed_error.dart';
 import 'package:app_core/core/data/utils/service_enums_typedef.dart';
 import 'package:app_core/core/mixins/notifiers.dart';
 import 'package:dio/dio.dart';
@@ -46,7 +46,9 @@ class ExceptionHandler {
   ErrorDetails handleException(Object exception, [StackTrace? stackTrace]) {
     ErrorDetails errorStateType = (DataErrorStateType.none, message: null);
 
-    if (exception is DioException) {
+    if (exception is TypedError) {
+      errorStateType = (exception.errorType, message: exception.errorMessage);
+    } else if (exception is DioException) {
       errorStateType = handleServerException(exception, stackTrace);
     } else {}
 
@@ -82,13 +84,8 @@ class ExceptionHandler {
             break;
         }
       case DioExceptionType.unknown:
-        if (exception.error is OfflineException) {
-          errorStateType = DataErrorStateType.offlineError;
-          message = exception.message;
-        } else {
-          errorStateType = DataErrorStateType.somethingWentWrong;
-          ReportError.errorLog(exception);
-        }
+        errorStateType = DataErrorStateType.somethingWentWrong;
+        ReportError.errorLog(exception);
       default:
         ReportError.errorLog(exception);
     }
