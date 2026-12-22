@@ -1,4 +1,6 @@
-import 'package:app_core/core/data/utils/service_enums_typedef.dart';
+import 'package:app_core/analytics_exception_handler/error_presenter.dart';
+import 'package:app_core/core/data/network/app_failure.dart';
+import 'package:app_core/core/routing/routing_exports.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -21,12 +23,10 @@ class SmartDeviceControlCubit extends Cubit<SmartDeviceState> {
     emit(SmartDeviceLoading());
     var status =
         await _smartDeviceStatusUseCase.call(_smartControlModel.ipAddress);
-    status.fold((status) {
+    status.fold((error) {
+      emit(SmartDeviceLoadFailed(error));
+    }, (status) {
       emit(SmartDeviceLoaded(_smartControlModel));
-    }, (error) {
-      if (DataErrorStateType.noInternet == error.$1) {
-        emit(SmartDeviceLoaded(_smartControlModel, isDisabled: true));
-      }
     });
   }
 
@@ -34,13 +34,13 @@ class SmartDeviceControlCubit extends Cubit<SmartDeviceState> {
     emit(SmartDeviceLoading());
     var res = await _smartDeviceControlUseCase.call(
         device.ipAddress, !device.isActive);
-    res.fold((status) {
+    res.fold((error) {
+      final context = NavigationKeys.navigatorKey.currentContext;
+      if (context != null) ErrorPresenter.presentToast(error, context);
+      emit(SmartDeviceLoaded(_smartControlModel));
+    }, (status) {
       _smartControlModel.isActive = status;
       emit(SmartDeviceLoaded(_smartControlModel));
-    }, (error) {
-      if (DataErrorStateType.noInternet == error.$1) {
-        emit(SmartDeviceLoaded(_smartControlModel, isDisabled: true));
-      }
     });
   }
 

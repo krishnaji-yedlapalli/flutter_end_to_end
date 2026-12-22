@@ -207,4 +207,31 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get sampleText3 =>
       'It uses a dictionary of over 200 Latin words, combined with a handful of model sentence structures, to generate Lorem Ipsum which looks reasonable';
+
+  @override
+  String get errorNoInternet => 'Check your internet connection';
+
+  @override
+  String get errorTimeout => 'The request timed out';
+
+  @override
+  String get errorUnauthorized => 'You need to sign in again';
+
+  @override
+  String get errorNotFound => 'The requested item was not found';
+
+  @override
+  String get errorValidation => 'Check the information and try again';
+
+  @override
+  String get errorRateLimited => 'Too many requests. Try again later';
+
+  @override
+  String get errorServer => 'The server is temporarily unavailable';
+
+  @override
+  String get errorUnknown => 'Something went wrong';
+
+  @override
+  String get errorCancelled => 'The request was cancelled';
 }

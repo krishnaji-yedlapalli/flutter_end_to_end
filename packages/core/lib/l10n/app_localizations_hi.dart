@@ -207,4 +207,31 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get sampleText3 =>
       'It uses a dictionary of over 200 Latin words, combined with a handful of model sentence structures, to generate Lorem Ipsum which looks reasonable';
+
+  @override
+  String get errorNoInternet => 'अपना इंटरनेट कनेक्शन जांचें';
+
+  @override
+  String get errorTimeout => 'अनुरोध का समय समाप्त हो गया';
+
+  @override
+  String get errorUnauthorized => 'आपको फिर से साइन इन करना होगा';
+
+  @override
+  String get errorNotFound => 'अनुरोधित आइटम नहीं मिला';
+
+  @override
+  String get errorValidation => 'जानकारी जांचें और फिर प्रयास करें';
+
+  @override
+  String get errorRateLimited => 'बहुत अधिक अनुरोध। बाद में प्रयास करें';
+
+  @override
+  String get errorServer => 'सर्वर अस्थायी रूप से उपलब्ध नहीं है';
+
+  @override
+  String get errorUnknown => 'कुछ गलत हो गया';
+
+  @override
+  String get errorCancelled => 'अनुरोध रद्द कर दिया गया';
 }

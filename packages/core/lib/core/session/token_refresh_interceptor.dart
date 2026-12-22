@@ -1,4 +1,5 @@
-import 'package:app_core/core/data/token/token_storage.dart';
+import 'package:app_core/core/session/session_auth_events.dart';
+import 'package:app_core/core/session/token_storage.dart';
 import 'package:dio/dio.dart';
 
 /// Handles 401 responses by refreshing the token and retrying queued requests.
@@ -7,6 +8,7 @@ import 'package:dio/dio.dart';
 /// only one refresh happens at a time — concurrent 401s queue behind it.
 class TokenRefreshInterceptor extends QueuedInterceptorsWrapper {
   final TokenStorage _tokenStorage;
+  final SessionAuthEvents _authEvents;
   final Dio _refreshDio;
   final String _refreshEndpoint;
   // ignore: unused_field
@@ -20,20 +22,27 @@ class TokenRefreshInterceptor extends QueuedInterceptorsWrapper {
     required TokenStorage tokenStorage,
     required Dio refreshDio,
     required String refreshEndpoint,
+    required SessionAuthEvents authEvents,
     int maxQueueSize = 50,
     Duration refreshTimeout = const Duration(seconds: 10),
   })  : _tokenStorage = tokenStorage,
+        _authEvents = authEvents,
         _refreshDio = refreshDio,
         _refreshEndpoint = refreshEndpoint,
         _maxQueueSize = maxQueueSize,
         _refreshTimeout = refreshTimeout;
+
+  Future<void> _expireSession() async {
+    await _tokenStorage.deleteAll();
+    _authEvents.emitExpired();
+  }
 
   @override
   Future<void> onError(
     DioException err,
     ErrorInterceptorHandler handler,
   ) async {
-    if (err.response?.statusCode != 401) {
+    if (err.response?.statusCode != 401 || err.requestOptions.extra['skipAuth'] == true) {
       return handler.next(err);
     }
 
@@ -44,13 +53,28 @@ class TokenRefreshInterceptor extends QueuedInterceptorsWrapper {
       return handler.reject(err);
     }
 
+    // Queued errors from the same expired token reuse the first refresh.
+    final currentAccessToken = await _tokenStorage.readAccessToken();
+    final requestAuthorization = requestOptions.headers['Authorization'];
+    if (currentAccessToken != null &&
+        requestAuthorization != 'Bearer $currentAccessToken') {
+      requestOptions.extra[_retryKey] = true;
+      requestOptions.headers['Authorization'] = 'Bearer $currentAccessToken';
+      try {
+        return handler.resolve(await _refreshDio.fetch(requestOptions));
+      } on DioException {
+        await _expireSession();
+        return handler.reject(err);
+      }
+    }
+
     // Attempt token refresh
     try {
       final refreshToken = await _tokenStorage.readRefreshToken();
 
       // No refresh token available — reject immediately
       if (refreshToken == null) {
-        await _tokenStorage.deleteAll();
+        await _expireSession();
         return handler.reject(err);
       }
 
@@ -68,7 +92,7 @@ class TokenRefreshInterceptor extends QueuedInterceptorsWrapper {
       final newRefreshToken = response.data['refresh_token'] as String?;
 
       if (newAccessToken == null) {
-        await _tokenStorage.deleteAll();
+        await _expireSession();
         return handler.reject(err);
       }
 
@@ -86,11 +110,11 @@ class TokenRefreshInterceptor extends QueuedInterceptorsWrapper {
       return handler.resolve(retryResponse);
     } on DioException catch (_) {
       // Refresh failed — clear tokens and reject
-      await _tokenStorage.deleteAll();
+      await _expireSession();
       return handler.reject(err);
     } catch (_) {
       // Unexpected error during refresh — clear tokens and reject
-      await _tokenStorage.deleteAll();
+      await _expireSession();
       return handler.reject(err);
     }
   }

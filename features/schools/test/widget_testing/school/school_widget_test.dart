@@ -154,7 +154,7 @@ void main() async {
 
     testWidgets('Testing with No Schools', (tester) async {
       when(() => mockSchoolsUseCase.call())
-          .thenAnswer((_) async => const Left(<SchoolEntity>[]));
+          .thenAnswer((_) async => const Right(<SchoolEntity>[]));
 
       await pumpSchoolsPage(
           tester, buildCubit(), TestConfigurationData.screenSizes.first);
@@ -166,7 +166,7 @@ void main() async {
 
     testWidgets('Test Existing school flow', (tester) async {
       when(() => mockSchoolsUseCase.call())
-          .thenAnswer((_) async => Left(SchoolMockData.schoolEntities));
+          .thenAnswer((_) async => Right(SchoolMockData.schoolEntities));
 
       await pumpSchoolsPage(
           tester, buildCubit(), TestConfigurationData.screenSizes.first);
@@ -199,7 +199,7 @@ void main() async {
         SchoolScreenFeatureDiscovery().isCompleted = true;
 
         when(() => mockSchoolsUseCase.call())
-            .thenAnswer((_) async => Left(SchoolMockData.schoolEntities));
+            .thenAnswer((_) async => Right(SchoolMockData.schoolEntities));
 
         await pumpSchoolsPage(tester, buildCubit(), size);
         await tester.pumpAndSettle();

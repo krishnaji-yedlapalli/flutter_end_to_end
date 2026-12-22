@@ -1,3 +1,6 @@
+import 'package:app_core/core/data/network/app_failure.dart';
+import 'package:app_core/core/data/network/app_failure_mapper.dart';
+import 'package:fpdart/fpdart.dart';
 import 'package:app_offline/app_offline.dart';
 import '../../domain/entities/entities.dart';
 import '../../domain/repository/repository.dart';
@@ -12,18 +15,23 @@ class SchoolsDetailsRepositoryImpl implements SchoolDetailsRepository {
   final OfflineCoordinator _coordinator;
 
   @override
-  Future<SchoolDetailsEntity?> fetchSchoolDetails(String id) async {
+  Future<Either<AppFailure, SchoolDetailsEntity?>> fetchSchoolDetails(String id) async {
+    try {
     final model = await _coordinator.read<SchoolDetailsModel?>(
       feature: 'schools',
       remote: () => _remote.fetch(id),
       local: () => _local.getById(id),
     );
-    return model?.toEntity();
+    return Right(model?.toEntity());
+    } catch (error) {
+      return Left(appFailureFrom(error));
+    }
   }
 
   @override
-  Future<SchoolDetailsEntity> addOrEditSchoolDetails(
+  Future<Either<AppFailure, SchoolDetailsEntity>> addOrEditSchoolDetails(
       SchoolDetailsEntity schoolDetails) async {
+    try {
     final model = SchoolDetailsModel.fromEntity(schoolDetails);
     final saved = await _coordinator.write<SchoolDetailsModel>(
       feature: 'schools',
@@ -37,6 +45,9 @@ class SchoolsDetailsRepositoryImpl implements SchoolDetailsRepository {
         return model;
       },
     );
-    return saved.toEntity();
+    return Right(saved.toEntity());
+    } catch (error) {
+      return Left(appFailureFrom(error));
+    }
   }
 }

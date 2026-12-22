@@ -1,10 +1,11 @@
 import 'dart:async';
 
+import 'package:app_core/core/data/network/app_failure.dart';
+
 import 'package:rxdart/rxdart.dart';
 
 import '../abstractions/connectivity_monitor.dart';
 import '../abstractions/offline_logger.dart';
-import '../abstractions/remote_unavailable.dart';
 import '../manager/offline_feature_registry.dart';
 import '../models/sync_operation.dart';
 import '../models/sync_status.dart';
@@ -103,7 +104,13 @@ class SyncEngine {
           }
           await _store.delete(op.id!);
           succeeded++;
-        } on RemoteUnavailable catch (error, stack) {
+        } on AppFailure catch (error, stack) {
+          if (!error.isRemoteUnavailable) {
+            await _store.markFailed(op.id!, op.attempts + 1, error.toString());
+            _logger.error(error, stack, reason: 'Permanent sync failure');
+            failed++;
+            continue;
+          }
           final attempts = op.attempts + 1;
           if (attempts >= config.maxAttempts) {
             await _store.markFailed(op.id!, attempts, error.toString());

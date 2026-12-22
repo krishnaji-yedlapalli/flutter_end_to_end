@@ -1,6 +1,7 @@
+import 'package:app_core/core/environment/env_config.dart';
+
 class Urls {
-  static const String baseUrl =
-      'https://flutter-end-to-end-default-rtdb.firebaseio.com/';
+  static const String baseUrl = EnvConfig.mainSessionBaseUrl;
 
   // 'https://flutter-end-to-end-hjgph8asb4bsajgn.canadaeast-01.azurewebsites.net/api/';
 

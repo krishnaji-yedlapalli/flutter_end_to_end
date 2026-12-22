@@ -1,5 +1,7 @@
+import 'package:app_core/analytics_exception_handler/error_reporting.dart';
+import 'package:app_core/core/data/network/app_failure.dart';
+import 'package:app_core/core/data/network/app_failure_mapper.dart';
 import 'package:app_core/core/data/network/network_client.dart';
-import 'package:app_core/core/data/network/network_failure.dart';
 import 'package:app_core/core/data/network/network_response.dart';
 import 'package:app_core/core/data/strategy/base_url_strategy.dart';
 import 'package:app_core/core/data/utils/service_enums_typedef.dart';
@@ -11,7 +13,7 @@ import 'package:fpdart/fpdart.dart';
 /// Key invariants:
 /// - Never mutates `dio.options` after initialization.
 /// - Passes per-request Options on every call.
-/// - Returns Either<NetworkFailure, NetworkResponse<T>> from every call.
+/// - Returns Either<AppFailure, NetworkResponse<T>> from every call.
 class NetworkClientImpl implements NetworkClient {
   final Dio _dio;
   final BaseUrlStrategy _urlStrategy;
@@ -27,7 +29,7 @@ class NetworkClientImpl implements NetworkClient {
         _interceptors = List.unmodifiable(dio.interceptors);
 
   @override
-  Future<Either<NetworkFailure, NetworkResponse<T>>> makeRequest<T>({
+  Future<Either<AppFailure, NetworkResponse<T>>> makeRequest<T>({
     required String url,
     RequestType method = RequestType.get,
     T Function(Map<String, dynamic> json)? decoder,
@@ -57,7 +59,9 @@ class NetworkClientImpl implements NetworkClient {
           : _globalCancelToken;
 
       final response = await _dio.request<dynamic>(
-        transformedPath,
+        baseUrl == null
+            ? transformedPath
+            : Uri.parse(effectiveBaseUrl).resolve(transformedPath).toString(),
         data: body,
         queryParameters: queryParameters,
         options: options,
@@ -73,10 +77,11 @@ class NetworkClientImpl implements NetworkClient {
           decodedData = response.data as T;
         }
       } catch (e) {
-        return Left(NetworkFailure(
-          type: DataErrorStateType.somethingWentWrong,
-          message: 'Failed to decode response: ${e.toString()}',
-        ));
+        ReportError.errorLog(e);
+        return Left(AppFailure(
+            kind: AppFailureKind.unknown,
+            messageKey: 'error.decode',
+            cause: e));
       }
 
       // Build typed response headers
@@ -91,12 +96,11 @@ class NetworkClientImpl implements NetworkClient {
         headers: responseHeaders,
       ));
     } on DioException catch (e) {
-      return Left(_mapDioException(e));
+      return Left(mapDioExceptionToAppFailure(e));
     } catch (e) {
-      return Left(NetworkFailure(
-        type: DataErrorStateType.somethingWentWrong,
-        message: e.toString(),
-      ));
+      ReportError.errorLog(e);
+      return Left(AppFailure(
+          kind: AppFailureKind.unknown, messageKey: 'error.unknown', cause: e));
     }
   }
 
@@ -142,70 +146,6 @@ class NetworkClientImpl implements NetworkClient {
   void dispose() {
     cancelAllRequests();
     _dio.close();
-  }
-
-  /// Maps a [DioException] to a typed [NetworkFailure].
-  NetworkFailure _mapDioException(DioException e) {
-    if (e.type == DioExceptionType.cancel) {
-      return const NetworkFailure(
-        type: DataErrorStateType.somethingWentWrong,
-        isCancellation: true,
-        message: 'Request cancelled',
-      );
-    }
-
-    switch (e.type) {
-      case DioExceptionType.connectionTimeout:
-      case DioExceptionType.receiveTimeout:
-      case DioExceptionType.sendTimeout:
-        return NetworkFailure(
-          type: DataErrorStateType.timeoutException,
-          message: e.message,
-        );
-      case DioExceptionType.connectionError:
-        return NetworkFailure(
-          type: DataErrorStateType.noInternet,
-          message: e.message,
-        );
-      case DioExceptionType.badResponse:
-        return _mapBadResponse(e);
-      case DioExceptionType.cancel:
-        return const NetworkFailure(
-          type: DataErrorStateType.somethingWentWrong,
-          isCancellation: true,
-        );
-      default:
-        return NetworkFailure(
-          type: DataErrorStateType.somethingWentWrong,
-          message: e.message,
-        );
-    }
-  }
-
-  /// Maps bad HTTP responses to specific error types.
-  NetworkFailure _mapBadResponse(DioException e) {
-    final statusCode = e.response?.statusCode;
-    switch (statusCode) {
-      case 400:
-        throw e;
-      case 401:
-      case 403:
-        return NetworkFailure(
-          type: DataErrorStateType.unauthorized,
-          message: e.message,
-        );
-      case 500:
-      case 502:
-        return NetworkFailure(
-          type: DataErrorStateType.serverNotFound,
-          message: e.message,
-        );
-      default:
-        return NetworkFailure(
-          type: DataErrorStateType.somethingWentWrong,
-          message: e.message,
-        );
-    }
   }
 
   /// Converts [RequestType] enum to the HTTP method string.

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ui_kit/exception.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:ui_kit/mixins/mixins.dart';
 
@@ -25,6 +26,9 @@ class SmartControlTile extends StatelessWidget with Loaders {
             builder: (context, SmartDeviceState state) {
           if (state is SmartDeviceLoaded) {
             return _buildTile(state.smartDevice, state.isDisabled);
+          } else if (state is SmartDeviceLoadFailed) {
+            return ExceptionView(state.failure,
+                onRetry: () => context.read<SmartDeviceControlCubit>().loadSmartDeviceStatus());
           } else {
             return circularLoader();
           }

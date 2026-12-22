@@ -18,3 +18,12 @@ class SmartDeviceLoaded extends SmartDeviceState {
   // TODO: implement props
   List<Object?> get props => [];
 }
+
+class SmartDeviceLoadFailed extends SmartDeviceState {
+  final AppFailure failure;
+
+  SmartDeviceLoadFailed(this.failure);
+
+  @override
+  List<Object?> get props => [failure];
+}

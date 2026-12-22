@@ -1,0 +1,8 @@
+{
+  "FLAVOR": "daily_tracker",
+  "MAIN_SESSION_BASE_URL": "https://flutter-end-to-end-default-rtdb.firebaseio.com/",
+  "DAILY_TRACKER_BASE_URL": "https://dailytracker-bqgudsdkbzb5emgs.westus3-01.azurewebsites.net/api/",
+  "MAIN_SESSION_REFRESH_ENDPOINT": "/auth/refresh",
+  "MAIN_SESSION_PINS": "",
+  "DAILY_TRACKER_PINS": ""
+}

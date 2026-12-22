@@ -1,4 +1,4 @@
-import 'package:app_core/core/data/utils/service_enums_typedef.dart';
+import 'package:app_core/core/data/network/app_failure.dart';
 import 'package:app_core/core/device/config/device_configurations.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
@@ -61,7 +61,7 @@ class _SchoolDetailsState extends State<SchoolDetails>
         } else if (state is SchoolDetailsDataError) {
           return ExceptionView(state.errorStateType);
         } else {
-          return const ExceptionView((DataErrorStateType.none, message: null));
+          return const ExceptionView(AppFailure(kind: AppFailureKind.unknown, messageKey: 'error.unknown'));
         }
       },
       listener: (BuildContext context, SchoolDetailsState state) {

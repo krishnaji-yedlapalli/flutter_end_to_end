@@ -1,5 +1,5 @@
-import 'package:app_core/analytics_exception_handler/exception_handler.dart';
-import 'package:app_core/core/data/utils/service_enums_typedef.dart';
+import 'package:app_core/core/data/network/app_failure.dart';
+import 'package:app_core/core/data/network/app_failure_mapper.dart';
 import 'package:app_core/core/mixins/helper_methods.dart';
 import 'package:fpdart/fpdart.dart';
 
@@ -15,32 +15,16 @@ class SchoolModifyUseCase {
 
   final SchoolExecutedTaskFlow _executedTask;
 
-  Future<Either<List<SchoolEntity>, ErrorDetails>> call(
+  Future<Either<AppFailure, List<SchoolEntity>>> call(
       SchoolParams params, bool isCreateSchool) async {
     try {
-      var schools = <SchoolEntity>[];
-
-      if (isCreateSchool) {
-        schools = await createSchool(params);
-      } else {
-        schools = await updateSchool(params);
-      }
-
-      return Left(schools);
-    } catch (e, s) {
-      ExceptionHandler().handleExceptionWithToastNotifier(e,
-          stackTrace: s,
-          toastMessage: isCreateSchool
-              ? 'Unable to create the School'
-              : 'Unable to update the school');
-      return Right(ExceptionHandler().handleException(
-        e,
-        s,
-      ));
+      return isCreateSchool ? await createSchool(params) : await updateSchool(params);
+    } catch (e) {
+      return Left(appFailureFrom(e));
     }
   }
 
-  Future<List<SchoolEntity>> createSchool(SchoolParams params) async {
+  Future<Either<AppFailure, List<SchoolEntity>>> createSchool(SchoolParams params) async {
     var school = SchoolEntity(
         params.schoolName,
         params.country,
@@ -54,11 +38,13 @@ class SchoolModifyUseCase {
 
     var createdSchool = await _repository.createOrEditSchool(school);
 
-    _executedTask.schools.add(createdSchool);
-    return _executedTask.schools;
+    return createdSchool.map((value) {
+      _executedTask.schools.add(value);
+      return _executedTask.schools;
+    });
   }
 
-  Future<List<SchoolEntity>> updateSchool(SchoolParams params) async {
+  Future<Either<AppFailure, List<SchoolEntity>>> updateSchool(SchoolParams params) async {
     var school =
         _executedTask.schools.firstWhere((school) => school.id == params.id);
 
@@ -70,10 +56,10 @@ class SchoolModifyUseCase {
 
     var updatedSchool = await _repository.createOrEditSchool(school);
 
-    _executedTask.schools = _executedTask.schools
-        .map((s) => s.id == school.id ? updatedSchool : s)
-        .toList();
-
-    return _executedTask.schools;
+    return updatedSchool.map((value) {
+      _executedTask.schools = _executedTask.schools
+          .map((s) => s.id == school.id ? value : s).toList();
+      return _executedTask.schools;
+    });
   }
 }

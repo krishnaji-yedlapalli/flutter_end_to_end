@@ -1,3 +1,6 @@
+import 'package:app_core/core/data/network/app_failure.dart';
+import 'package:app_core/core/data/network/app_failure_mapper.dart';
+import 'package:fpdart/fpdart.dart';
 import 'package:app_offline/app_offline.dart';
 import 'package:schools/domain/entities/entities.dart';
 import 'package:schools/domain/repository/repository.dart';
@@ -29,7 +32,8 @@ class SchoolsRepositoryImpl implements SchoolRepository {
   final OfflineCoordinator _coordinator;
 
   @override
-  Future<SchoolEntity> createOrEditSchool(SchoolEntity school) async {
+  Future<Either<AppFailure, SchoolEntity>> createOrEditSchool(SchoolEntity school) async {
+    try {
     final model = SchoolModel.fromEntity(school);
     final saved = await _coordinator.write<SchoolModel>(
       feature: 'schools',
@@ -43,18 +47,26 @@ class SchoolsRepositoryImpl implements SchoolRepository {
         return model;
       },
     );
-    return saved.toSchoolEntity();
+    return Right(saved.toSchoolEntity());
+    } catch (error) {
+      return Left(appFailureFrom(error));
+    }
   }
 
   @override
-  Future<List<SchoolEntity>> fetchSchools() async {
+  Future<Either<AppFailure, List<SchoolEntity>>> fetchSchools() async {
+    try {
     final models = await _coordinator.read<List<SchoolModel>>(
         feature: 'schools', remote: _remote.fetchSchools, local: _local.getAll);
-    return models.map((model) => model.toSchoolEntity()).toList();
+    return Right(models.map((model) => model.toSchoolEntity()).toList());
+    } catch (error) {
+      return Left(appFailureFrom(error));
+    }
   }
 
   @override
-  Future<bool> deleteSchool(String schoolId) async {
+  Future<Either<AppFailure, bool>> deleteSchool(String schoolId) async {
+    try {
     await _coordinator.delete(
       feature: 'schools',
       entity: 'schoolStudents',
@@ -79,6 +91,9 @@ class SchoolsRepositoryImpl implements SchoolRepository {
       remote: () => _remote.deleteSchool(schoolId),
       local: () => _local.delete(schoolId),
     );
-    return true;
+    return const Right(true);
+    } catch (error) {
+      return Left(appFailureFrom(error));
+    }
   }
 }

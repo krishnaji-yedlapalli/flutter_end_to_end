@@ -1,3 +1,4 @@
+import 'package:app_core/analytics_exception_handler/error_presenter.dart';
 import 'package:app_core/core/routing/routing_exports.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fpdart/fpdart.dart';
@@ -22,14 +23,14 @@ class SchoolDetailsBloc extends Cubit<SchoolDetailsState> {
     var result = await _schoolDetailsUseCase.call(schoolId);
 
     switch (result) {
-      case Left(value: final schoolDetails):
+      case Right(value: final schoolDetails):
         if (schoolDetails != null) {
           emit(SchoolDetailsInfoLoaded(
               SchoolDetailsViewModel.fromEntity(schoolDetails)));
         } else {
           emit(const SchoolDetailsDataNotFound());
         }
-      case Right(value: final errorDetails):
+      case Left(value: final errorDetails):
         emit(SchoolDetailsDataError(errorDetails));
     }
   }
@@ -43,10 +44,12 @@ class SchoolDetailsBloc extends Cubit<SchoolDetailsState> {
     NavigationKeys.navigatorKey.currentContext?.loaderOverlay.hide();
 
     switch (result) {
-      case Left(value: final entity):
+      case Right(value: final entity):
         emit(
             SchoolDetailsInfoLoaded(SchoolDetailsViewModel.fromEntity(entity)));
-      case _: // Error already handled in use case via toast
+      case Left(value: final failure):
+        final context = NavigationKeys.navigatorKey.currentContext;
+        if (context != null) ErrorPresenter.presentToast(failure, context);
     }
   }
 }

@@ -45,7 +45,7 @@ class SchoolsInfoLoaded extends SchoolsState {
 }
 
 class SchoolDataError extends SchoolsState {
-  final ErrorDetails errorStateType;
+  final AppFailure errorStateType;
 
   const SchoolDataError(
     this.errorStateType, {

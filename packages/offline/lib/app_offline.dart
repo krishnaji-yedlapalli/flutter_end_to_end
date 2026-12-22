@@ -1,5 +1,4 @@
 export 'src/abstractions/connectivity_monitor.dart';
-export 'src/abstractions/offline_exceptions.dart';
 export 'src/abstractions/offline_feature.dart';
 export 'src/abstractions/offline_logger.dart';
 export 'src/abstractions/platform_support.dart';

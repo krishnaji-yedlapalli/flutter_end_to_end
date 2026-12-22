@@ -1,4 +1,4 @@
-import 'package:app_core/core/data/utils/service_enums_typedef.dart';
+import 'package:app_core/core/data/network/app_failure.dart';
 import 'package:equatable/equatable.dart';
 
 import '../../../shared/models/student_view_model.dart';
@@ -52,7 +52,7 @@ class SchoolDataNotFound extends StudentsState {
 }
 
 class SchoolDataError extends StudentsState {
-  final ErrorDetails errorStateType;
+  final AppFailure errorStateType;
 
   const SchoolDataError(this.errorStateType, {super.stateType});
 

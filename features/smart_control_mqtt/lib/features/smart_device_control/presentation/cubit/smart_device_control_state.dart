@@ -1,5 +1,6 @@
 part of 'smart_device_mqtt_control_cubit.dart';
 
+
 abstract class SmartDeviceState extends Equatable {}
 
 class SmartDeviceLoading extends SmartDeviceState {
@@ -29,4 +30,11 @@ class SmartDeviceLoaded extends SmartDeviceState {
         smartDevice.isAuto,
         smartDevice.isEngaged
       ];
+}
+
+class SmartDeviceLoadFailed extends SmartDeviceState {
+  final AppFailure failure;
+  SmartDeviceLoadFailed(this.failure);
+  @override
+  List<Object?> get props => [failure];
 }

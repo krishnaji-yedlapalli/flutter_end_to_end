@@ -1,5 +1,5 @@
-import 'package:app_core/analytics_exception_handler/exception_handler.dart';
-import 'package:app_core/core/data/utils/service_enums_typedef.dart';
+import 'package:app_core/core/data/network/app_failure.dart';
+import 'package:app_core/core/data/network/app_failure_mapper.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:schools/domain/entities/student_entity.dart';
 
@@ -13,16 +13,16 @@ class DeleteStudentUseCase {
 
   final SchoolExecutedTaskFlow _executedTask;
 
-  Future<Either<List<StudentEntity>, ErrorDetails>> call(
+  Future<Either<AppFailure, List<StudentEntity>>> call(
       {required String studentId, required String schoolId}) async {
     try {
-      await _repository.deleteStudent(studentId, schoolId);
-      _executedTask.students.removeWhere((s) => s.id == studentId);
-      return Left(_executedTask.students);
-    } catch (e, s) {
-      ExceptionHandler().handleExceptionWithToastNotifier(e,
-          stackTrace: s, toastMessage: 'Failed to Delete the student');
-      return Right(ExceptionHandler().handleException(e, s));
+      final result = await _repository.deleteStudent(studentId, schoolId);
+      return result.map((_) {
+        _executedTask.students.removeWhere((s) => s.id == studentId);
+        return _executedTask.students;
+      });
+    } catch (e) {
+            return Left(appFailureFrom(e));
     }
   }
 }

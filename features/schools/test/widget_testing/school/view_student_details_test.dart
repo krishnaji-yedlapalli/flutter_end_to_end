@@ -88,7 +88,7 @@ void main() {
   group('Testing Student Details', () {
     testWidgets('Student Details', (tester) async {
       when(() => mockStudentUseCase.call('321', '123'))
-          .thenAnswer((_) async => Left(SchoolMockData.studentEntities.first));
+          .thenAnswer((_) async => Right(SchoolMockData.studentEntities.first));
 
       await pumpStudentWidget(tester, TestConfigurationData.screenSizes.first);
       await tester.pumpAndSettle(const Duration(seconds: 1));

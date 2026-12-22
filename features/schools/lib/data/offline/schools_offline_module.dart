@@ -1,8 +1,9 @@
 import 'package:app_core/core/data/network/network_client.dart';
-import 'package:app_core/core/data/network/network_injection_module.dart';
+import 'package:app_core/core/session/main_session.dart';
 import 'package:app_offline/app_offline.dart';
 import 'package:flutter/services.dart';
 import 'package:get_it/get_it.dart';
+import '../../core/network/schools_network_module.dart';
 
 import '../local/school_details_local_data_source.dart';
 import '../local/schools_archive_importer.dart';
@@ -16,7 +17,7 @@ import '../remote/schools_remote_data_source.dart';
 import '../remote/students_remote_data_source.dart';
 
 class SchoolsOfflineModule {
-  static const clientName = 'schools.firebase';
+  static const clientName = 'schools';
 
   void register(OfflineManager manager) {
     final injector = GetIt.I;
@@ -46,8 +47,8 @@ class SchoolsOfflineModule {
     injector.registerLazySingleton<StudentsLocalDataSource>(
         () => StudentsLocalDataSource(database));
     injector.registerLazySingleton<NetworkClient>(
-      () => injector<NetworkClient>(instanceName: NetworkClientName.firebase)
-          .createJourneyClient(),
+      () => SchoolsNetworkModule.build(
+          sessionInterceptors: injector<MainSession>().interceptors),
       instanceName: clientName,
       dispose: (client) => client.dispose(),
     );

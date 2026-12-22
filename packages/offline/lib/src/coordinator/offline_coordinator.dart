@@ -1,3 +1,5 @@
+import 'package:app_core/core/data/network/app_failure.dart';
+
 import '../abstractions/connectivity_monitor.dart';
 import '../abstractions/offline_logger.dart';
 import '../abstractions/platform_support.dart';
@@ -76,9 +78,11 @@ class DefaultOfflineCoordinator implements OfflineCoordinator {
     }
     try {
       return await remote();
-    } on RemoteUnavailable catch (error, stack) {
-      _logger.fallback(feature, error.reason, error, stack);
-      _emit(FellBackToLocal(feature, error.reason));
+    } on AppFailure catch (error, stack) {
+      if (!error.isRemoteUnavailable) rethrow;
+      final reason = _reasonFor(error);
+      _logger.fallback(feature, reason, error, stack);
+      _emit(FellBackToLocal(feature, reason));
       return local();
     }
   }
@@ -154,13 +158,21 @@ class DefaultOfflineCoordinator implements OfflineCoordinator {
         }
       }
       return result;
-    } on RemoteUnavailable catch (error, stack) {
-      _logger.fallback(feature, error.reason, error, stack);
-      _emit(FellBackToLocal(feature, error.reason));
-      return _saveAndQueue(
-          feature, entity, entityId, type, payload, context, priority, local);
+    } on AppFailure catch (error, stack) {
+      if (!error.isRemoteUnavailable) rethrow;
+      final reason = _reasonFor(error);
+      _logger.fallback(feature, reason, error, stack);
+      _emit(FellBackToLocal(feature, reason));
+      return _saveAndQueue(feature, entity, entityId, type, payload, context,
+          priority, local);
     }
   }
+
+  UnavailableReason _reasonFor(AppFailure failure) => switch (failure.kind) {
+    AppFailureKind.noInternet => UnavailableReason.noConnection,
+    AppFailureKind.timeout => UnavailableReason.timeout,
+    _ => UnavailableReason.serverError,
+  };
 
   Future<T> _saveAndQueue<T>(
     String feature,

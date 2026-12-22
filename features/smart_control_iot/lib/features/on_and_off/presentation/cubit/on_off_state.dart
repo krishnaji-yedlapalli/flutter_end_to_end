@@ -1,3 +1,4 @@
+import 'package:app_core/core/data/network/app_failure.dart';
 import 'package:equatable/equatable.dart';
 
 abstract class OnOffState extends Equatable {
@@ -18,4 +19,11 @@ class CurrentOnOffState extends OnOffState {
   @override
   // TODO: implement props
   List<Object?> get props => [];
+}
+
+class OnOffLoadFailed extends OnOffState {
+  final AppFailure failure;
+  const OnOffLoadFailed(this.failure);
+  @override
+  List<Object?> get props => [failure];
 }

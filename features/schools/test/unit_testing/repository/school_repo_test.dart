@@ -1,5 +1,5 @@
+import 'package:app_core/core/data/network/app_failure.dart';
 import 'package:app_core/core/data/network/network_client.dart';
-import 'package:app_core/core/data/network/network_failure.dart';
 import 'package:app_core/core/data/network/network_response.dart';
 import 'package:app_core/core/data/urls.dart';
 import 'package:app_core/core/data/utils/service_enums_typedef.dart';
@@ -82,7 +82,8 @@ void main() {
             headers: {},
           )));
 
-      final schools = await repo.fetchSchools();
+      final schools = (await repo.fetchSchools()).fold(
+        (failure) => throw StateError(failure.toString()), (value) => value);
 
       expect(schools, isA<List<SchoolEntity>>());
       expect(schools, isEmpty);
@@ -97,7 +98,8 @@ void main() {
             headers: {},
           )));
 
-      final schools = await repo.fetchSchools();
+      final schools = (await repo.fetchSchools()).fold(
+        (failure) => throw StateError(failure.toString()), (value) => value);
 
       expect(schools.length, 2);
       expect(schools.first.schoolName, 'Kennedy');
@@ -117,7 +119,8 @@ void main() {
             headers: {},
           )));
 
-      final result = await repo.createOrEditSchool(school);
+      final result = (await repo.createOrEditSchool(school)).fold(
+        (failure) => throw StateError(failure.toString()), (value) => value);
 
       expect(result.schoolName, school.schoolName);
       expect(result.id, school.id);
@@ -150,7 +153,8 @@ void main() {
             headers: {},
           )));
 
-      final result = await repo.deleteSchool(schoolId);
+      final result = (await repo.deleteSchool(schoolId)).fold(
+        (failure) => throw StateError(failure.toString()), (value) => value);
 
       expect(result, true);
     });
@@ -170,12 +174,13 @@ void main() {
         () async {
       when(() => mockNetworkClient.makeRequest(
             url: '${Urls.schoolDetails}/123',
-          )).thenAnswer((_) async => const Left(NetworkFailure(
-            type: DataErrorStateType.noInternet,
+          )).thenAnswer((_) async => const Left(AppFailure(
+            kind: AppFailureKind.noInternet,
+            messageKey: 'error.noInternet',
           )));
 
-      await expectLater(
-          repo.fetchSchoolDetails('123'), throwsA(isA<RemoteUnavailable>()));
+      final result = await repo.fetchSchoolDetails('123');
+      expect(result.isLeft(), isTrue);
     });
 
     test('fetchSchoolDetails returns entity when data exists', () async {
@@ -190,7 +195,8 @@ void main() {
       final result = await repo.fetchSchoolDetails('123');
 
       expect(result, isNotNull);
-      expect(result!.schoolName, 'Oxford');
+      result.match((failure) => fail(failure.toString()),
+          (details) => expect(details!.schoolName, 'Oxford'));
     });
   });
 
@@ -205,23 +211,23 @@ void main() {
     test('fetchStudents propagates failure when offline mode is off', () async {
       when(() => mockNetworkClient.makeRequest(
             url: '${Urls.students}/123',
-          )).thenAnswer((_) async => const Left(NetworkFailure(
-            type: DataErrorStateType.noInternet,
+          )).thenAnswer((_) async => const Left(AppFailure(
+            kind: AppFailureKind.noInternet,
+            messageKey: 'error.noInternet',
           )));
 
-      await expectLater(
-          repo.fetchStudents('123'), throwsA(isA<RemoteUnavailable>()));
+      expect((await repo.fetchStudents('123')).isLeft(), isTrue);
     });
 
     test('fetchStudent propagates failure when offline mode is off', () async {
       when(() => mockNetworkClient.makeRequest(
             url: '${Urls.students}/123/321',
-          )).thenAnswer((_) async => const Left(NetworkFailure(
-            type: DataErrorStateType.noInternet,
+          )).thenAnswer((_) async => const Left(AppFailure(
+            kind: AppFailureKind.noInternet,
+            messageKey: 'error.noInternet',
           )));
 
-      await expectLater(
-          repo.fetchStudent('321', '123'), throwsA(isA<RemoteUnavailable>()));
+      expect((await repo.fetchStudent('321', '123')).isLeft(), isTrue);
     });
 
     test('fetchStudent returns entity when data exists', () async {
@@ -233,7 +239,8 @@ void main() {
             headers: {},
           )));
 
-      final result = await repo.fetchStudent('321', '123');
+      final result = (await repo.fetchStudent('321', '123')).fold(
+        (failure) => throw StateError(failure.toString()), (value) => value);
 
       expect(result, isNotNull);
       expect(result!.studentName, 'john');
@@ -249,7 +256,8 @@ void main() {
             headers: {},
           )));
 
-      final result = await repo.deleteStudent('321', '123');
+      final result = (await repo.deleteStudent('321', '123')).fold(
+        (failure) => throw StateError(failure.toString()), (value) => value);
 
       expect(result, true);
     });

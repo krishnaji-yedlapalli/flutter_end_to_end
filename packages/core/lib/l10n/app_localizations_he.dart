@@ -204,4 +204,31 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get sampleText3 =>
       ' וחלקים מתוך הספרות הלטינית הקלאסית מאז 45 לפני הספירה. מה שהופך אותו לעתיק מעל 2000 שנה. ריצרד מקלינטוק, פרופסור לטיני בקול של המפדן-סידני בורגיניה, חיפש את אחת המילים המעורפלות ביותר בלטינית - consectetur - מתוך פסקאות של Lorem Ipsum ודרך ציטוטים של המילה מתוך הספרות הקלאסית, הוא גילה מקור בלתי ניתן לערעור.';
+
+  @override
+  String get errorNoInternet => 'בדוק את החיבור לאינטרנט';
+
+  @override
+  String get errorTimeout => 'תם הזמן שהוקצב לבקשה';
+
+  @override
+  String get errorUnauthorized => 'עליך להיכנס שוב';
+
+  @override
+  String get errorNotFound => 'הפריט המבוקש לא נמצא';
+
+  @override
+  String get errorValidation => 'בדוק את המידע ונסה שוב';
+
+  @override
+  String get errorRateLimited => 'יותר מדי בקשות. נסה שוב מאוחר יותר';
+
+  @override
+  String get errorServer => 'השרת אינו זמין כרגע';
+
+  @override
+  String get errorUnknown => 'משהו השתבש';
+
+  @override
+  String get errorCancelled => 'הבקשה בוטלה';
 }

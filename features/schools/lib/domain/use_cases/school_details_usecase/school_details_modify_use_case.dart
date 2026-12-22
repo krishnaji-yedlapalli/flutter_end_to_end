@@ -1,5 +1,5 @@
-import 'package:app_core/analytics_exception_handler/exception_handler.dart';
-import 'package:app_core/core/data/utils/service_enums_typedef.dart';
+import 'package:app_core/core/data/network/app_failure.dart';
+import 'package:app_core/core/data/network/app_failure_mapper.dart';
 import 'package:fpdart/fpdart.dart';
 
 import '../../../shared/models/school_executed_task_model.dart';
@@ -14,7 +14,7 @@ class SchoolDetailsModifyUseCase {
 
   final SchoolExecutedTaskFlow _executedTaskFlow;
 
-  Future<Either<SchoolDetailsEntity, ErrorDetails>> call(
+  Future<Either<AppFailure, SchoolDetailsEntity>> call(
       SchoolDetailsParams params) async {
     try {
       SchoolDetailsEntity? schoolDetailsEntity =
@@ -45,12 +45,12 @@ class SchoolDetailsModifyUseCase {
 
       var schoolDetails =
           await _repository.addOrEditSchoolDetails(schoolDetailsEntity);
-      _executedTaskFlow.schoolDetailsEntity = schoolDetails;
-      return Left(schoolDetails);
-    } catch (e, s) {
-      ExceptionHandler().handleExceptionWithToastNotifier(e,
-          stackTrace: s, toastMessage: 'Unable to create the School Details');
-      return Right(ExceptionHandler().handleException(e, s));
+      return schoolDetails.map((value) {
+        _executedTaskFlow.schoolDetailsEntity = value;
+        return value;
+      });
+    } catch (e) {
+            return Left(appFailureFrom(e));
     }
   }
 }

@@ -1,6 +1,7 @@
-import 'package:app_core/core/data/base_service.dart';
+import 'package:app_core/core/data/network/network_client.dart';
 import 'package:get_it/get_it.dart';
 import 'package:mqtt_client/mqtt_server_client.dart';
+import 'package:smart_control_mqtt/core/smart_control_mqtt_network_module.dart';
 
 import '../features/domain/cubit/smart_control_dashboard_cubit.dart';
 import '../features/smart_device_control/data/respository/smart_device_control_repo_impl.dart';
@@ -28,7 +29,7 @@ class SmartControlMqttInjectionModule {
   }
 
   void _registerApiDependencies() {
-    injector.registerFactory<BaseService>(() => BaseService.instance);
+    injector.registerFactory<NetworkClient>(() => SmartControlMqttNetworkModule.build());
   }
 
   void _registerRepositories() {
@@ -70,6 +71,6 @@ class SmartControlMqttInjectionModule {
     injector.unregister<SmartDeviceControlRepository>();
 
     // Unregister Services
-    injector.unregister<BaseService>();
+    injector.unregister<NetworkClient>();
   }
 }
