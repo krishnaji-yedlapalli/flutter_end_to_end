@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:ui';
 
-import 'package:app_core/core/data/network/network_injection_module.dart';
 import 'package:app_core/core/device/config/cached_device_manager.dart';
 import 'package:app_core/core/device/config/device_configurations.dart';
 import 'package:app_core/core/environment/environment.dart';
@@ -15,6 +14,8 @@ import 'package:app_core/core/kiosk/kiosk_injection_module.dart';
 import 'package:app_core/core/kiosk/kiosk_service.dart';
 import 'package:app_core/core/platform/platform.dart' as platform;
 import 'package:app_core/core/routing/routing_exports.dart';
+import 'package:app_core/core/session/main_session.dart';
+import 'package:app_core/core/session/session_auth_events.dart';
 import 'package:app_core/core/splash/splash_screen.dart';
 import 'package:app_core/core/theme/theme.dart';
 import 'package:app_core/core/utils/connectivity_handler.dart';
@@ -27,6 +28,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:get_it/get_it.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:provider/provider.dart';
+import 'package:sample_latest/core/network/default_network_client.dart';
 import 'package:sample_latest/core/offline/offline_injection_module.dart';
 import 'package:sample_latest/core/routing/routing.dart';
 import 'package:schools/data/offline/schools_offline_module.dart';
@@ -34,6 +36,7 @@ import 'package:ui_kit/presentation/provider/common_provider.dart';
 
 import 'core/environment/flavor_configurations.dart';
 import 'core/notifications/notification_listener.dart';
+import 'core/routing/route_constants.dart';
 
 Future<void> _initializeApp(VoidCallback startNotifications) async {
   if (kIsWeb) platform.executeWebDependencies();
@@ -77,7 +80,7 @@ Future<void> _initializeApp(VoidCallback startNotifications) async {
   Environment().configure();
 
   // Register network layer dependencies
-  await NetworkInjectionModule.registerDependencies();
+  registerDefaultNetworkClient();
   SchoolsOfflineModule().register(GetIt.I<OfflineManager>());
   GetIt.I<OfflineManager>().start();
 
@@ -186,6 +189,7 @@ class MyApp extends StatefulWidget {
 
 class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   StreamSubscription<OfflineEvent>? _offlineEvents;
+  StreamSubscription<SessionExpired>? _sessionExpired;
 
   @override
   void initState() {
@@ -199,6 +203,9 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
         const SnackBar(content: Text('Saved offline, will sync')),
       );
     });
+    _sessionExpired = GetIt.I<MainSession>().authEvents.stream.listen((_) {
+      Routing.router.go(RouteConstants.home);
+    });
 
     // Enter kiosk mode on Linux platform after the first frame is rendered.
     if (!kIsWeb && Platform.isLinux) {
@@ -211,6 +218,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   @override
   void dispose() {
     _offlineEvents?.cancel();
+    _sessionExpired?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
