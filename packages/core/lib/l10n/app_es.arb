@@ -145,5 +145,14 @@
   "description" : "Sample text"
 },
  "sampleText2" : "Hay muchas variaciones de pasajes de Lorem Ipsum disponibles, pero la mayoría ha sufrido alguna alteración, mediante humor inyectado o palabras aleatorias que no parecen ni un poco creíbles. Si vas a utilizar un pasaje de Lorem Ipsum, debes asegurarte de que no haya nada vergonzoso escondido en medio del texto. Todos los generadores de Lorem Ipsum en Internet tienden a repetir fragmentos predefinidos según sea necesario.",
- "sampleText3" : "Utiliza un diccionario de más de 200 palabras latinas, combinado con un puñado de estructuras de oraciones modelo, para generar Lorem Ipsum, que parece razonable."
+ "sampleText3" : "Utiliza un diccionario de más de 200 palabras latinas, combinado con un puñado de estructuras de oraciones modelo, para generar Lorem Ipsum, que parece razonable.",
+  "errorNoInternet": "Comprueba tu conexión a Internet",
+  "errorTimeout": "La solicitud agotó el tiempo de espera",
+  "errorUnauthorized": "Debes iniciar sesión de nuevo",
+  "errorNotFound": "No se encontró el elemento solicitado",
+  "errorValidation": "Comprueba la información e inténtalo de nuevo",
+  "errorRateLimited": "Demasiadas solicitudes. Inténtalo más tarde",
+  "errorServer": "El servidor no está disponible temporalmente",
+  "errorUnknown": "Algo salió mal",
+  "errorCancelled": "La solicitud se canceló"
 }

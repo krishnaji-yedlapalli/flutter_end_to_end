@@ -178,3 +178,8 @@ ui_kit/
 
 - [Root README](../../README.md)
 - [Core Package (`app_core`)](../core/README.md)
+
+## Offline controls
+
+`OfflineSyncButton`, `OfflineQueueSheet`, `DbConfigurationDialog`, and
+`DumpingStatusView` accept an `OfflineManager` from `app_offline`.

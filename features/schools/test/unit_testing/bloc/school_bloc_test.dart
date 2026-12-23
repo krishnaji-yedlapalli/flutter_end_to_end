@@ -1,4 +1,4 @@
-import 'package:app_core/core/data/utils/service_enums_typedef.dart';
+import 'package:app_core/core/data/network/app_failure.dart';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
@@ -70,7 +70,7 @@ void main() {
       build: buildCubit,
       setUp: () {
         when(() => mockSchoolsUseCase.call())
-            .thenAnswer((_) async => const Left([]));
+            .thenAnswer((_) async => const Right([]));
       },
       act: (cubit) => cubit.loadSchools(),
       expect: () => [
@@ -85,7 +85,7 @@ void main() {
       build: buildCubit,
       setUp: () {
         when(() => mockSchoolsUseCase.call())
-            .thenAnswer((_) async => Left(SchoolMockData.schoolEntities));
+            .thenAnswer((_) async => Right(SchoolMockData.schoolEntities));
       },
       act: (cubit) => cubit.loadSchools(),
       skip: 1,
@@ -104,8 +104,7 @@ void main() {
       build: buildCubit,
       setUp: () {
         when(() => mockSchoolsUseCase.call()).thenAnswer((_) async =>
-            const Right(
-                (DataErrorStateType.somethingWentWrong, message: null)));
+            const Left(AppFailure(kind: AppFailureKind.unknown, messageKey: 'error.unknown')));
       },
       act: (cubit) => cubit.loadSchools(),
       expect: () => [
@@ -121,7 +120,7 @@ void main() {
           SchoolsInfoLoaded(uiMapper.convert(SchoolMockData.schoolEntities)),
       setUp: () {
         when(() => mockSchoolModifyUseCase.call(any(), any()))
-            .thenAnswer((_) async => Left(SchoolMockData.schoolEntities));
+            .thenAnswer((_) async => Right(SchoolMockData.schoolEntities));
       },
       act: (cubit) => cubit.createOrUpdateSchool(
           SchoolParams('NewSchool', 'India', 'Delhi', null),
@@ -140,7 +139,7 @@ void main() {
           SchoolsInfoLoaded(uiMapper.convert(SchoolMockData.schoolEntities)),
       setUp: () {
         when(() => mockDeleteSchoolUseCase.call(any()))
-            .thenAnswer((_) async => Left(SchoolMockData.schoolEntities));
+            .thenAnswer((_) async => Right(SchoolMockData.schoolEntities));
       },
       act: (cubit) => cubit.deleteSchool('123'),
       expect: () => [
@@ -170,7 +169,7 @@ void main() {
       build: buildBloc,
       setUp: () {
         when(() => mockSchoolDetailsUseCase.call('123'))
-            .thenAnswer((_) async => Left(SchoolMockData.schoolDetailsEntity));
+            .thenAnswer((_) async => Right(SchoolMockData.schoolDetailsEntity));
       },
       act: (bloc) => bloc.loadSchoolDetails('123'),
       expect: () => [
@@ -184,7 +183,7 @@ void main() {
       build: buildBloc,
       setUp: () {
         when(() => mockSchoolDetailsUseCase.call('123'))
-            .thenAnswer((_) async => const Left(null));
+            .thenAnswer((_) async => const Right(null));
       },
       act: (bloc) => bloc.loadSchoolDetails('123'),
       expect: () => [
@@ -198,8 +197,7 @@ void main() {
       build: buildBloc,
       setUp: () {
         when(() => mockSchoolDetailsUseCase.call('123')).thenAnswer((_) async =>
-            const Right(
-                (DataErrorStateType.somethingWentWrong, message: null)));
+            const Left(AppFailure(kind: AppFailureKind.unknown, messageKey: 'error.unknown')));
       },
       act: (bloc) => bloc.loadSchoolDetails('123'),
       expect: () => [
@@ -234,7 +232,7 @@ void main() {
       build: buildBloc,
       setUp: () {
         when(() => mockStudentsUseCase.call('123'))
-            .thenAnswer((_) async => const Left([]));
+            .thenAnswer((_) async => const Right([]));
       },
       act: (bloc) => bloc.loadStudents('123'),
       expect: () => [
@@ -254,7 +252,7 @@ void main() {
       build: buildBloc,
       setUp: () {
         when(() => mockStudentsUseCase.call('123'))
-            .thenAnswer((_) async => Left(SchoolMockData.studentEntities));
+            .thenAnswer((_) async => Right(SchoolMockData.studentEntities));
       },
       act: (bloc) => bloc.loadStudents('123'),
       skip: 1,
@@ -273,8 +271,7 @@ void main() {
       build: buildBloc,
       setUp: () {
         when(() => mockStudentsUseCase.call('123')).thenAnswer((_) async =>
-            const Right(
-                (DataErrorStateType.somethingWentWrong, message: null)));
+            const Left(AppFailure(kind: AppFailureKind.unknown, messageKey: 'error.unknown')));
       },
       act: (bloc) => bloc.loadStudents('123'),
       expect: () => [
@@ -288,7 +285,7 @@ void main() {
       build: buildBloc,
       setUp: () {
         when(() => mockStudentUseCase.call('321', '123')).thenAnswer(
-            (_) async => Left(SchoolMockData.studentEntities.first));
+            (_) async => Right(SchoolMockData.studentEntities.first));
       },
       act: (bloc) => bloc.loadStudent('321', '123'),
       expect: () => [

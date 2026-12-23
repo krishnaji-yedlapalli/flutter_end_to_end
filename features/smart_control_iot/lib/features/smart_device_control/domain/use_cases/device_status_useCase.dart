@@ -1,5 +1,4 @@
-import 'package:app_core/analytics_exception_handler/exception_handler.dart';
-import 'package:app_core/core/data/utils/service_enums_typedef.dart';
+import 'package:app_core/core/data/network/app_failure.dart';
 import 'package:fpdart/fpdart.dart';
 
 import '../repository/smart_device_control_repo.dart';
@@ -9,20 +8,6 @@ class SmartDeviceStatusUseCase {
 
   SmartDeviceStatusUseCase(this._repository);
 
-  Future<Either<bool, ErrorDetails>> call(String ip) async {
-    try {
-      var status = await _repository.getStatus(ip);
-      return Left(status);
-    } catch (e, s) {
-      return Right(ExceptionHandler().handleException(e, s));
-    }
-  }
+  Future<Either<AppFailure, bool>> call(String ip) => _repository.getStatus(ip);
 
-// Future<bool> on() async {
-//   return _repository.on();
-// }
-//
-// Future<bool> off() async {
-//   return _repository.off();
-// }
 }

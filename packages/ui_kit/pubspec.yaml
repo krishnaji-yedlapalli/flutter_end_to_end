@@ -14,6 +14,8 @@ dependencies:
   # Core infrastructure (device config, constants, routing, l10n, etc.)
   app_core:
     path: ../core
+  app_offline:
+    path: ../offline
 
   # State management
   flutter_bloc:
@@ -44,3 +46,5 @@ dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - asset/gifs/

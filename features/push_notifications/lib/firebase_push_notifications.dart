@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:app_core/core/data/base_service.dart';
+import 'package:push_notifications/push_notifications_network_module.dart';
 import 'package:app_core/core/data/utils/service_enums_typedef.dart';
 import 'package:app_core/core/mixins/validators.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -227,13 +227,16 @@ class _FirebasePushNotificationsState extends State<FirebasePushNotifications>
             '${credentials?.credentials.accessToken.type} ${credentials?.credentials.accessToken.data}'
       };
 
-      var res = await BaseService.instance.makeRequest(
+      final client = PushNotificationsNetworkModule.build();
+      final result = await client.makeRequest<dynamic>(
           url: 'v1/projects/flutter-end-to-end/messages:send',
           baseUrl: 'https://fcm.googleapis.com/',
           body: body,
           headers: headers,
           method: RequestType.post);
-      if (res != null && res['success'] == 1) {
+      client.dispose();
+      final res = result.fold((failure) => throw failure, (response) => response.data);
+      if (res is Map && res['success'] == 1) {
         var snack =
             const SnackBar(content: Text('Successfully sent the message!!!'));
         ScaffoldMessenger.of(context).showSnackBar(snack);

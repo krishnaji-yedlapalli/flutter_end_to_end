@@ -1,5 +1,5 @@
-import 'package:app_core/analytics_exception_handler/exception_handler.dart';
-import 'package:app_core/core/data/utils/service_enums_typedef.dart';
+import 'package:app_core/core/data/network/app_failure.dart';
+import 'package:app_core/core/data/network/app_failure_mapper.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:schools/domain/entities/student_entity.dart';
 
@@ -10,13 +10,13 @@ class StudentUseCase {
 
   final StudentsRepository _repository;
 
-  Future<Either<StudentEntity?, ErrorDetails>> call(
+  Future<Either<AppFailure, StudentEntity?>> call(
       String studentId, String schoolId) async {
     try {
       var student = await _repository.fetchStudent(studentId, schoolId);
-      return Left(student);
-    } catch (e, s) {
-      return Right(ExceptionHandler().handleException(e, s));
+      return student;
+    } catch (e) {
+      return Left(appFailureFrom(e));
     }
   }
 }

@@ -1,3 +1,5 @@
+import 'package:app_core/core/data/network/app_failure.dart';
+import 'package:fpdart/fpdart.dart';
 import '../../data/respository/on_off_repository.dart';
 
 class OnOffUsecase {
@@ -5,15 +7,15 @@ class OnOffUsecase {
 
   OnOffUsecase(this._repository);
 
-  Future<bool> status() async {
+  Future<Either<AppFailure, bool>> status() async {
     return _repository.getStatus();
   }
 
-  Future<bool> on() async {
+  Future<Either<AppFailure, bool>> on() async {
     return _repository.on();
   }
 
-  Future<bool> off() async {
+  Future<Either<AppFailure, bool>> off() async {
     return _repository.off();
   }
 }

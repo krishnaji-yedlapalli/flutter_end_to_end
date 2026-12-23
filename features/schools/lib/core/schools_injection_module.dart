@@ -1,5 +1,3 @@
-import 'package:app_core/core/data/network/network_client.dart';
-import 'package:app_core/core/data/network/network_injection_module.dart';
 import 'package:get_it/get_it.dart';
 import 'package:schools/shared/models/school_executed_task_model.dart';
 
@@ -20,7 +18,12 @@ class SchoolsInjectionModule {
 
   final GetIt injector = GetIt.instance;
 
-  Future<void> registerDependencies() async {
+  Future<void>? _registration;
+
+  Future<void> registerDependencies() =>
+      _registration ??= _register().whenComplete(() => _registration = null);
+
+  Future<void> _register() async {
     _registerCore();
     _registerRepositories();
     _registerUseCases();
@@ -38,21 +41,18 @@ class SchoolsInjectionModule {
   }
 
   void _registerRepositories() {
-    final networkClient = injector<NetworkClient>(
-      instanceName: NetworkClientName.firebase,
-    );
-
     if (!injector.isRegistered<SchoolRepository>()) {
-      injector.registerLazySingleton<SchoolRepository>(
-          () => SchoolsRepositoryImpl(networkClient));
+      injector.registerLazySingleton<SchoolRepository>(() =>
+          SchoolsRepositoryImpl(injector(), injector(), injector(), injector(),
+              injector(), injector(), injector()));
     }
     if (!injector.isRegistered<SchoolDetailsRepository>()) {
-      injector.registerLazySingleton<SchoolDetailsRepository>(
-          () => SchoolsDetailsRepositoryImpl(networkClient));
+      injector.registerLazySingleton<SchoolDetailsRepository>(() =>
+          SchoolsDetailsRepositoryImpl(injector(), injector(), injector()));
     }
     if (!injector.isRegistered<StudentsRepository>()) {
       injector.registerLazySingleton<StudentsRepository>(
-          () => StudentsRepositoryImpl(networkClient));
+          () => StudentsRepositoryImpl(injector(), injector(), injector()));
     }
   }
 
@@ -113,7 +113,7 @@ class SchoolsInjectionModule {
     }
   }
 
-  void unRegisterDependencies() async {
+  Future<void> unRegisterDependencies() async {
     await injector.unregister<SchoolExecutedTaskFlow>();
     await injector.unregister<SchoolsUiMapper>();
     await injector.unregister<SchoolRepository>();

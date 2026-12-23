@@ -30,6 +30,13 @@ This directory contains utility scripts used for development workflow automation
 
 ### Kiosk / Embedded Device
 
+Offline SQLite on Linux and Windows uses `sqflite_common_ffi` 2.4 or newer.
+Its `sqlite3` build hooks bundle SQLite, so the Raspberry Pi image does not
+need a separate `libsqlite3` package and Windows does not need a copied DLL.
+Build or run the app with `flutter build` or `flutter run` so the hooks execute.
+If the project switches to `sqlite3`'s system-library source, install
+`libsqlite3` on the Pi before launching the kiosk service.
+
 | Script | Purpose | Usage |
 |--------|---------|-------|
 | `setup_kiosk_permissions.sh` | Configures system permissions for the Flutter kiosk app on Raspberry Pi 5 with Touch Display 2. Sets up udev rules for backlight control, RTC wake alarm access, and passwordless shutdown via sudoers. | `sudo ./scripts/setup_kiosk_permissions.sh` |

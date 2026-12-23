@@ -1,3 +1,4 @@
+import 'package:ui_kit/exception.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:ui_kit/mixins/mixins.dart';
@@ -30,6 +31,9 @@ class _OnAndOffViewState extends State<OnAndOffView> with Loaders {
                   onPressed: () => context.read<OnOffCubit>().on(),
                   child: const Text('On')));
         }
+      } else if (state is OnOffLoadFailed) {
+        return ExceptionView(state.failure,
+          onRetry: () => context.read<OnOffCubit>().loadStatus());
       } else {
         return circularLoader();
       }

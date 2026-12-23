@@ -24,9 +24,6 @@ dependencies:
   # Dependency injection
   get_it:
 
-  # Networking
-  dio:
-
   # UI
   cached_network_image:
   loader_overlay:
@@ -41,6 +38,10 @@ dependencies:
   # Main app dependency (for core, shared, analytics_exception_handler)
   app_core:
     path: ../../packages/core
+  app_offline:
+    path: ../../packages/offline
+  ui_kit:
+    path: ../../packages/ui_kit
   feature_discovery_module:
     path: ../feature_discovery_module
 

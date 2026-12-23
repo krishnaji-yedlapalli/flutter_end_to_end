@@ -17,13 +17,14 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 2.7.0+15
+version: 2.8.0+16
 
 environment:
   sdk: ^3.6.0
 
 workspace:
   - packages/core
+  - packages/offline
   - packages/ui_kit
   - features/schools
   - features/feature_localization
@@ -69,6 +70,8 @@ dependencies:
   # Core infrastructure package
   app_core:
     path: packages/core
+  app_offline:
+    path: packages/offline
 
   # Feature packages — listed as dependencies so Flutter bundles their assets.
   # Assets are declared and maintained within each feature package's own pubspec.yaml.
@@ -248,13 +251,5 @@ flutter:
         - macos
         - ios
         - android
-     - path: asset/gifs/waiting.gif
-       platforms:
-        - macos
-        - ios
-        - android
-     - path: asset/gifs/happy.gif
-       platforms:
-        - macos
-        - ios
-        - android
+        - windows
+        - linux

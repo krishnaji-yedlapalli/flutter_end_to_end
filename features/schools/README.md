@@ -225,3 +225,9 @@ SchoolRouterModule.schoolRoute()
 - [Medium Post — Clean Architecture using Flutter BLoC](https://medium.com/@krishnajiyedlapalli60/clean-architecture-using-flutter-bloc-43463e9110db)
 - [Web Demo — Schools Feature](https://flutter-end-to-end.web.app/#/home/schools)
 - [Web Demo — Full App](https://niccolocastagnola.github.io/flutter_end_to_end/)
+
+## Offline data
+
+Schools registers remote and local data sources with `app_offline` at startup.
+The repositories use `OfflineCoordinator` for reads and writes, while sync
+handlers replay queued operations in priority order.

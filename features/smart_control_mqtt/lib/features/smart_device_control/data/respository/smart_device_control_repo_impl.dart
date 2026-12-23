@@ -1,29 +1,50 @@
-import 'package:app_core/core/data/base_service.dart';
+import 'package:app_core/core/data/network/network_client.dart';
+import 'package:app_core/core/data/network/app_failure.dart';
+import 'package:app_core/core/data/network/app_failure_mapper.dart';
+import 'package:fpdart/fpdart.dart';
 
 import '../../domain/repository/smart_device_control_repo.dart';
 
 class SmartDeviceControlRepositoryImpl implements SmartDeviceControlRepository {
-  final BaseService _baseService;
+  final NetworkClient _client;
 
   final String baseUrl = 'http://192.168.1.37/';
 
-  SmartDeviceControlRepositoryImpl(this._baseService);
+  SmartDeviceControlRepositoryImpl(this._client);
 
   @override
-  Future<bool> getStatus(String ip) async {
-    var response = await _baseService.makeRequest(baseUrl: ip, url: 'status');
-    return int.parse(response) == 1 ? true : false;
+  Future<Either<AppFailure, bool>> getStatus(String ip) async {
+    var response = await _client.makeRequest<dynamic>(baseUrl: ip, url: 'status');
+    return response.match(Left.new, (value) {
+      try {
+        return Right(int.parse(value.data.toString()) == 1);
+      } catch (error) {
+        return Left(appFailureFrom(error));
+      }
+    });
   }
 
   @override
-  Future<bool> on(String ip) async {
-    var response = await _baseService.makeRequest(baseUrl: ip, url: 'turnOn');
-    return int.parse(response) == 1 ? true : false;
+  Future<Either<AppFailure, bool>> on(String ip) async {
+    var response = await _client.makeRequest<dynamic>(baseUrl: ip, url: 'turnOn');
+    return response.match(Left.new, (value) {
+      try {
+        return Right(int.parse(value.data.toString()) == 1);
+      } catch (error) {
+        return Left(appFailureFrom(error));
+      }
+    });
   }
 
   @override
-  Future<bool> off(String ip) async {
-    var response = await _baseService.makeRequest(baseUrl: ip, url: 'turnOff');
-    return int.parse(response) == 1 ? true : false;
+  Future<Either<AppFailure, bool>> off(String ip) async {
+    var response = await _client.makeRequest<dynamic>(baseUrl: ip, url: 'turnOff');
+    return response.match(Left.new, (value) {
+      try {
+        return Right(int.parse(value.data.toString()) == 1);
+      } catch (error) {
+        return Left(appFailureFrom(error));
+      }
+    });
   }
 }

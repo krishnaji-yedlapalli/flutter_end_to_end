@@ -33,8 +33,6 @@ enum PluginType {
   networkInfo
 }
 
-typedef OfflineDumpingStatus = ({String title, int percentage})?;
-
 enum SchoolDiscoverFeatureType {
   create,
   edit,

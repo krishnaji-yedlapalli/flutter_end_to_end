@@ -1,7 +1,6 @@
-import 'package:app_core/core/data/db/offline_handler.dart';
 import 'package:app_core/core/device/config/device_configurations.dart';
 import 'package:app_core/core/environment/environment.dart';
-import 'package:app_core/core/utils/enums_type_def.dart';
+import 'package:app_offline/app_offline.dart';
 import 'package:feature_discovery/feature_discovery.dart';
 import 'package:feature_discovery_module/school_feature_discovery.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -14,7 +13,6 @@ import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:provider/provider.dart';
-import 'package:rxdart/subjects.dart';
 import 'package:schools/domain/entities/entities.dart';
 import 'package:schools/domain/use_cases/use_cases.dart';
 import 'package:schools/presentation/cubit/school_details_bloc/school_details_bloc.dart';
@@ -46,22 +44,9 @@ class MockStudentModifyUseCase extends Mock implements StudentModifyUseCase {}
 
 class MockDeleteStudentUseCase extends Mock implements DeleteStudentUseCase {}
 
-class FakeOfflineHandler extends Fake implements OfflineHandler {
+class FakeOfflineManager extends Fake implements OfflineManager {
   @override
-  final queueItemsCount = BehaviorSubject<int>.seeded(0);
-
-  @override
-  final dumpingOfflineDataStatus =
-      BehaviorSubject<OfflineDumpingStatus>.seeded(null);
-
-  @override
-  Future<bool> syncData() async => false;
-
-  @override
-  Future<void> eraseAllDatabaseData() async {}
-
-  @override
-  Future<bool> dumpOfflineData() async => false;
+  bool get isSupported => false;
 }
 
 void main() async {
@@ -86,15 +71,14 @@ void main() async {
       DeviceConfiguration.initiate();
       await Firebase.initializeApp();
 
-      // Register a fake OfflineHandler so SchoolsOfflineActions can resolve it
-      if (!GetIt.instance.isRegistered<OfflineHandler>()) {
-        GetIt.instance.registerSingleton<OfflineHandler>(FakeOfflineHandler());
+      if (!GetIt.instance.isRegistered<OfflineManager>()) {
+        GetIt.instance.registerSingleton<OfflineManager>(FakeOfflineManager());
       }
     });
 
     tearDownAll(() {
-      if (GetIt.instance.isRegistered<OfflineHandler>()) {
-        GetIt.instance.unregister<OfflineHandler>();
+      if (GetIt.instance.isRegistered<OfflineManager>()) {
+        GetIt.instance.unregister<OfflineManager>();
       }
     });
 
@@ -170,7 +154,7 @@ void main() async {
 
     testWidgets('Testing with No Schools', (tester) async {
       when(() => mockSchoolsUseCase.call())
-          .thenAnswer((_) async => const Left(<SchoolEntity>[]));
+          .thenAnswer((_) async => const Right(<SchoolEntity>[]));
 
       await pumpSchoolsPage(
           tester, buildCubit(), TestConfigurationData.screenSizes.first);
@@ -182,7 +166,7 @@ void main() async {
 
     testWidgets('Test Existing school flow', (tester) async {
       when(() => mockSchoolsUseCase.call())
-          .thenAnswer((_) async => Left(SchoolMockData.schoolEntities));
+          .thenAnswer((_) async => Right(SchoolMockData.schoolEntities));
 
       await pumpSchoolsPage(
           tester, buildCubit(), TestConfigurationData.screenSizes.first);
@@ -215,7 +199,7 @@ void main() async {
         SchoolScreenFeatureDiscovery().isCompleted = true;
 
         when(() => mockSchoolsUseCase.call())
-            .thenAnswer((_) async => Left(SchoolMockData.schoolEntities));
+            .thenAnswer((_) async => Right(SchoolMockData.schoolEntities));
 
         await pumpSchoolsPage(tester, buildCubit(), size);
         await tester.pumpAndSettle();

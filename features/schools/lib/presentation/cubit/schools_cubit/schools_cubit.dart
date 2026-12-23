@@ -1,4 +1,6 @@
-import 'package:app_core/core/data/utils/service_enums_typedef.dart';
+import 'package:app_core/analytics_exception_handler/error_presenter.dart';
+import 'package:app_core/core/data/network/app_failure.dart';
+import 'package:app_core/core/routing/routing_exports.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fpdart/fpdart.dart';
@@ -36,11 +38,11 @@ class SchoolsCubit extends Cubit<SchoolsState> {
     var result = await _schoolUseCase.call();
 
     switch (result) {
-      case Left(value: final schoolEntities):
+      case Right(value: final schoolEntities):
         final uiModel = _uiMapper.convert(schoolEntities);
 
         emit(SchoolsInfoLoaded(uiModel));
-      case Right(value: final errorDetails):
+      case Left(value: final errorDetails):
         emit(SchoolDataError(errorDetails));
     }
   }
@@ -59,12 +61,15 @@ class SchoolsCubit extends Cubit<SchoolsState> {
     emit(const SchoolsInfoOverlayLoading(isLoading: false));
 
     switch (result) {
-      case Left(value: final schoolEntities):
+      case Right(value: final schoolEntities):
         _updateSchools(
             prevUiModel: previousState.schoolsUiModel,
             schoolEntities: schoolEntities);
 
-      case _: // Do nothing
+      case Left(value: final failure):
+        emit(previousState);
+        final context = NavigationKeys.navigatorKey.currentContext;
+        if (context != null) ErrorPresenter.presentToast(failure, context);
     }
   }
 
@@ -80,12 +85,15 @@ class SchoolsCubit extends Cubit<SchoolsState> {
     emit(const SchoolsInfoOverlayLoading(isLoading: false));
 
     switch (result) {
-      case Left(value: final schoolEntities):
+      case Right(value: final schoolEntities):
         _updateSchools(
             prevUiModel: previousState.schoolsUiModel,
             schoolEntities: schoolEntities);
 
-      case _: // Do nothing
+      case Left(value: final failure):
+        emit(previousState);
+        final context = NavigationKeys.navigatorKey.currentContext;
+        if (context != null) ErrorPresenter.presentToast(failure, context);
     }
   }
 

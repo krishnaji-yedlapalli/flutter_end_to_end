@@ -207,4 +207,31 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get sampleText3 =>
       'Utiliza un diccionario de más de 200 palabras latinas, combinado con un puñado de estructuras de oraciones modelo, para generar Lorem Ipsum, que parece razonable.';
+
+  @override
+  String get errorNoInternet => 'Comprueba tu conexión a Internet';
+
+  @override
+  String get errorTimeout => 'La solicitud agotó el tiempo de espera';
+
+  @override
+  String get errorUnauthorized => 'Debes iniciar sesión de nuevo';
+
+  @override
+  String get errorNotFound => 'No se encontró el elemento solicitado';
+
+  @override
+  String get errorValidation => 'Comprueba la información e inténtalo de nuevo';
+
+  @override
+  String get errorRateLimited => 'Demasiadas solicitudes. Inténtalo más tarde';
+
+  @override
+  String get errorServer => 'El servidor no está disponible temporalmente';
+
+  @override
+  String get errorUnknown => 'Algo salió mal';
+
+  @override
+  String get errorCancelled => 'La solicitud se canceló';
 }

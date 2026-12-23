@@ -1,5 +1,5 @@
-import 'package:app_core/analytics_exception_handler/exception_handler.dart';
-import 'package:app_core/core/data/utils/service_enums_typedef.dart';
+import 'package:app_core/core/data/network/app_failure.dart';
+import 'package:app_core/core/data/network/app_failure_mapper.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:schools/shared/models/school_executed_task_model.dart';
 
@@ -13,14 +13,16 @@ class SchoolDetailsUseCase {
 
   final SchoolExecutedTaskFlow _executedTaskFlow;
 
-  Future<Either<SchoolDetailsEntity?, ErrorDetails>> call(
+  Future<Either<AppFailure, SchoolDetailsEntity?>> call(
       String schoolId) async {
     try {
       var schoolDetails = await _repository.fetchSchoolDetails(schoolId);
-      _executedTaskFlow.schoolDetailsEntity = schoolDetails;
-      return Left(schoolDetails);
-    } catch (e, s) {
-      return Right(ExceptionHandler().handleException(e, s));
+      return schoolDetails.map((value) {
+        _executedTaskFlow.schoolDetailsEntity = value;
+        return value;
+      });
+    } catch (e) {
+      return Left(appFailureFrom(e));
     }
   }
 }

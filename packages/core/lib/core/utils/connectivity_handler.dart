@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:app_core/core/data/db/offline_handler.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 
 class ConnectivityHandler {
@@ -8,15 +7,18 @@ class ConnectivityHandler {
 
   StreamSubscription<List<ConnectivityResult>>? _subscription;
 
-  StreamController<bool> connectionChangeStatusController = StreamController();
+  StreamController<bool> connectionChangeStatusController =
+      StreamController<bool>.broadcast();
 
   final Connectivity _connectivity = Connectivity();
 
   ConnectivityHandler._internal();
 
   bool _isConnected = false;
+  bool _isInitialized = false;
 
   bool get isConnected => _isConnected;
+  bool get isInitialized => _isInitialized;
 
   factory ConnectivityHandler() {
     return _singleton;
@@ -34,6 +36,7 @@ class ConnectivityHandler {
         ConnectivityResult.none) {
       _isConnected = true;
     }
+    _isInitialized = true;
     _connectivityListener();
   }
 
@@ -50,8 +53,6 @@ class ConnectivityHandler {
       if (currentState != _isConnected) {
         _isConnected = currentState;
         connectionChangeStatusController.add(_isConnected);
-
-        if (_isConnected) OfflineHandler().syncData();
       }
     });
   }

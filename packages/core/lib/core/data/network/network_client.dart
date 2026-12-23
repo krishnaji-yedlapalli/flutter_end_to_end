@@ -1,4 +1,4 @@
-import 'package:app_core/core/data/network/network_failure.dart';
+import 'package:app_core/core/data/network/app_failure.dart';
 import 'package:app_core/core/data/network/network_response.dart';
 import 'package:app_core/core/data/strategy/base_url_strategy.dart';
 import 'package:app_core/core/data/utils/service_enums_typedef.dart';
@@ -7,7 +7,7 @@ import 'package:fpdart/fpdart.dart';
 
 /// Abstract network client interface registered in GetIt.
 ///
-/// All network calls return [Either<NetworkFailure, NetworkResponse<T>>]
+/// All network calls return [Either<AppFailure, NetworkResponse<T>>]
 /// so that callers handle success and failure explicitly without try-catch.
 abstract class NetworkClient {
   /// Makes a typed HTTP request.
@@ -22,7 +22,7 @@ abstract class NetworkClient {
   /// [contentType] - Override content type for this request.
   /// [extras] - Extra parameters passed to interceptors via RequestOptions.extra.
   /// [cancelToken] - Per-request cancel token (combined with global token).
-  Future<Either<NetworkFailure, NetworkResponse<T>>> makeRequest<T>({
+  Future<Either<AppFailure, NetworkResponse<T>>> makeRequest<T>({
     required String url,
     RequestType method = RequestType.get,
     T Function(Map<String, dynamic> json)? decoder,

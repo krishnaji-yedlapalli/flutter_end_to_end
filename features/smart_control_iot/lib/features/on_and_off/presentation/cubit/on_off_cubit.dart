@@ -10,19 +10,22 @@ class OnOffCubit extends Cubit<OnOffState> {
 
   Future<void> loadStatus() async {
     var status = await _onOffUsecase.status();
-    emit(CurrentOnOffState(status));
+    status.match((failure) => emit(OnOffLoadFailed(failure)),
+        (value) => emit(CurrentOnOffState(value)));
   }
 
   Future<void> on() async {
     emit(OnOffStateLoading());
     var status = await _onOffUsecase.on();
-    emit(CurrentOnOffState(status));
+    status.match((failure) => emit(OnOffLoadFailed(failure)),
+        (value) => emit(CurrentOnOffState(value)));
   }
 
   Future<void> off() async {
     emit(OnOffStateLoading());
     var status = await _onOffUsecase.off();
 
-    emit(CurrentOnOffState(status));
+    status.match((failure) => emit(OnOffLoadFailed(failure)),
+        (value) => emit(CurrentOnOffState(value)));
   }
 }

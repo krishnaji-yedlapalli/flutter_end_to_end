@@ -106,9 +106,9 @@ void main() async {
   group('School details widget testing', () {
     testWidgets('Testing with empty students', (tester) async {
       when(() => mockSchoolDetailsUseCase.call('123'))
-          .thenAnswer((_) async => const Left(null));
+          .thenAnswer((_) async => const Right(null));
       when(() => mockStudentsUseCase.call('123'))
-          .thenAnswer((_) async => const Left(<StudentEntity>[]));
+          .thenAnswer((_) async => const Right(<StudentEntity>[]));
 
       final school = SchoolMockData.schoolViewModels.first;
       await pumpSchoolDetails(
@@ -121,9 +121,9 @@ void main() async {
 
     testWidgets('Testing with Add more school details', (tester) async {
       when(() => mockSchoolDetailsUseCase.call('123'))
-          .thenAnswer((_) async => const Left(null));
+          .thenAnswer((_) async => const Right(null));
       when(() => mockStudentsUseCase.call('123'))
-          .thenAnswer((_) async => const Left(<StudentEntity>[]));
+          .thenAnswer((_) async => const Right(<StudentEntity>[]));
 
       final school = SchoolMockData.schoolViewModels.first;
       await pumpSchoolDetails(
@@ -136,9 +136,9 @@ void main() async {
 
     testWidgets('Testing with existing school details', (tester) async {
       when(() => mockSchoolDetailsUseCase.call('123'))
-          .thenAnswer((_) async => Left(SchoolMockData.schoolDetailsEntity));
+          .thenAnswer((_) async => Right(SchoolMockData.schoolDetailsEntity));
       when(() => mockStudentsUseCase.call('123'))
-          .thenAnswer((_) async => const Left(<StudentEntity>[]));
+          .thenAnswer((_) async => const Right(<StudentEntity>[]));
 
       final school = SchoolMockData.schoolViewModels.first;
       await pumpSchoolDetails(
@@ -152,9 +152,9 @@ void main() async {
 
     testWidgets('Testing with existing students', (tester) async {
       when(() => mockSchoolDetailsUseCase.call('123'))
-          .thenAnswer((_) async => Left(SchoolMockData.schoolDetailsEntity));
+          .thenAnswer((_) async => Right(SchoolMockData.schoolDetailsEntity));
       when(() => mockStudentsUseCase.call('123'))
-          .thenAnswer((_) async => Left(SchoolMockData.studentEntities));
+          .thenAnswer((_) async => Right(SchoolMockData.studentEntities));
 
       final school = SchoolMockData.schoolViewModels.first;
       await pumpSchoolDetails(
@@ -172,9 +172,9 @@ void main() async {
             size, Orientation.portrait);
 
         when(() => mockSchoolDetailsUseCase.call('123'))
-            .thenAnswer((_) async => Left(SchoolMockData.schoolDetailsEntity));
+            .thenAnswer((_) async => Right(SchoolMockData.schoolDetailsEntity));
         when(() => mockStudentsUseCase.call('123'))
-            .thenAnswer((_) async => Left(SchoolMockData.studentEntities));
+            .thenAnswer((_) async => Right(SchoolMockData.studentEntities));
 
         final school = SchoolMockData.schoolViewModels.first;
         await pumpSchoolDetails(tester, size, school);

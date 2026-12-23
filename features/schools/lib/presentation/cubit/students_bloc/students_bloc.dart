@@ -1,3 +1,4 @@
+import 'package:app_core/analytics_exception_handler/error_presenter.dart';
 import 'package:app_core/core/mixins/notifiers.dart';
 import 'package:app_core/core/routing/routing_exports.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -26,12 +27,12 @@ class StudentsBloc extends Cubit<StudentsState> {
     var result = await _studentsUseCase.call(schoolId);
 
     switch (result) {
-      case Left(value: final students):
+      case Right(value: final students):
         viewAllStudents = false;
         emit(StudentsInfoLoaded(
             students.map((s) => StudentViewModel.fromEntity(s)).toList(),
             schoolId));
-      case Right(value: final errorDetails):
+      case Left(value: final errorDetails):
         emit(SchoolDataError(errorDetails));
     }
   }
@@ -42,7 +43,7 @@ class StudentsBloc extends Cubit<StudentsState> {
     var result = await _studentUseCase.call(studentId, schoolId);
 
     switch (result) {
-      case Left(value: final student):
+      case Right(value: final student):
         if (student != null) {
           emit(StudentInfoLoaded(StudentViewModel.fromEntity(student),
               stateType: StudentStateType.student));
@@ -50,7 +51,7 @@ class StudentsBloc extends Cubit<StudentsState> {
           NavigationKeys.navigatorKey.currentState?.pop();
           Notifiers.toastNotifier('Invalid student details');
         }
-      case Right(value: final errorDetails):
+      case Left(value: final errorDetails):
         emit(SchoolDataError(errorDetails));
     }
   }
@@ -64,15 +65,18 @@ class StudentsBloc extends Cubit<StudentsState> {
     NavigationKeys.navigatorKey.currentContext?.loaderOverlay.hide();
 
     switch (result) {
-      case Left(value: final students):
+      case Right(value: final students):
         emit(StudentsInfoLoaded(
             students.map((s) => StudentViewModel.fromEntity(s)).toList(),
             params.schoolId));
-      case _: // Error already handled in use case via toast
+      case Left(value: final failure):
+        final context = NavigationKeys.navigatorKey.currentContext;
+        if (context != null) ErrorPresenter.presentToast(failure, context);
     }
   }
 
   Future<void> deleteStudent(String studentId, String schoolId) async {
+    final previousState = state;
     emit(const StudentsInfoLoading());
 
     NavigationKeys.navigatorKey.currentContext?.loaderOverlay.show();
@@ -83,11 +87,14 @@ class StudentsBloc extends Cubit<StudentsState> {
     NavigationKeys.navigatorKey.currentContext?.loaderOverlay.hide();
 
     switch (result) {
-      case Left(value: final students):
+      case Right(value: final students):
         emit(StudentsInfoLoaded(
             students.map((s) => StudentViewModel.fromEntity(s)).toList(),
             schoolId));
-      case _: // Error already handled in use case via toast
+      case Left(value: final failure):
+        emit(previousState);
+        final context = NavigationKeys.navigatorKey.currentContext;
+        if (context != null) ErrorPresenter.presentToast(failure, context);
     }
   }
 }

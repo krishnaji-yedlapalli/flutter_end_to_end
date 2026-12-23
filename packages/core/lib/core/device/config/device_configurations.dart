@@ -259,11 +259,6 @@ class DeviceConfiguration {
   static OperatingSystemType get operatingSystemType => _operatingType;
   static bool get isiPhone => _operatingType == OperatingSystemType.ios;
 
-  static bool get isOfflineSupportedDevice {
-    if (kIsWeb) return false;
-    return Platform.isIOS || Platform.isMacOS || Platform.isAndroid;
-  }
-
   // Platform-specific UI methods
 
   /// Returns true if the platform should use Cupertino (iOS/macOS) design

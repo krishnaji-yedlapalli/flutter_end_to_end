@@ -1,0 +1,8 @@
+{
+  "FLAVOR": "flutter",
+  "MAIN_SESSION_BASE_URL": "https://flutter-end-to-end-default-rtdb.firebaseio.com/",
+  "DAILY_TRACKER_BASE_URL": "http://localhost:5168/api/",
+  "MAIN_SESSION_REFRESH_ENDPOINT": "/auth/refresh",
+  "MAIN_SESSION_PINS": "",
+  "DAILY_TRACKER_PINS": ""
+}

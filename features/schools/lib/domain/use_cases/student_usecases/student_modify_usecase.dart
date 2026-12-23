@@ -1,5 +1,5 @@
-import 'package:app_core/analytics_exception_handler/exception_handler.dart';
-import 'package:app_core/core/data/utils/service_enums_typedef.dart';
+import 'package:app_core/core/data/network/app_failure.dart';
+import 'package:app_core/core/data/network/app_failure_mapper.dart';
 import 'package:app_core/core/mixins/helper_methods.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:schools/domain/entities/student_entity.dart';
@@ -15,29 +15,16 @@ class StudentModifyUseCase {
 
   final SchoolExecutedTaskFlow _executedTask;
 
-  Future<Either<List<StudentEntity>, ErrorDetails>> call(
+  Future<Either<AppFailure, List<StudentEntity>>> call(
       StudentParams params, bool isCreate) async {
     try {
-      var students = <StudentEntity>[];
-
-      if (isCreate) {
-        students = await createStudent(params);
-      } else {
-        students = await updateStudent(params);
-      }
-
-      return Left(students);
-    } catch (e, s) {
-      ExceptionHandler().handleExceptionWithToastNotifier(e,
-          stackTrace: s,
-          toastMessage: isCreate
-              ? 'Unable to create the student'
-              : 'Failed to update the Student');
-      return Right(ExceptionHandler().handleException(e, s));
+      return isCreate ? await createStudent(params) : await updateStudent(params);
+    } catch (e) {
+            return Left(appFailureFrom(e));
     }
   }
 
-  Future<List<StudentEntity>> createStudent(StudentParams params) async {
+  Future<Either<AppFailure, List<StudentEntity>>> createStudent(StudentParams params) async {
     var student = StudentEntity(
       id: HelperMethods.uuid,
       schoolId: params.schoolId,
@@ -47,13 +34,14 @@ class StudentModifyUseCase {
       createdDate: DateTime.now().millisecondsSinceEpoch,
     );
 
-    student = await _repository.createOrEditStudent(student);
-
-    _executedTask.students.add(student);
-    return _executedTask.students;
+    final result = await _repository.createOrEditStudent(student);
+    return result.map((value) {
+      _executedTask.students.add(value);
+      return _executedTask.students;
+    });
   }
 
-  Future<List<StudentEntity>> updateStudent(StudentParams params) async {
+  Future<Either<AppFailure, List<StudentEntity>>> updateStudent(StudentParams params) async {
     var student =
         _executedTask.students.firstWhere((student) => student.id == params.id);
 
@@ -63,12 +51,11 @@ class StudentModifyUseCase {
         standard: params.standard,
         updatedDate: DateTime.now().millisecondsSinceEpoch);
 
-    student = await _repository.createOrEditStudent(student);
-
-    _executedTask.students = _executedTask.students
-        .map((s) => s.id == student.id ? student : s)
-        .toList();
-
-    return _executedTask.students;
+    final result = await _repository.createOrEditStudent(student);
+    return result.map((value) {
+      _executedTask.students = _executedTask.students
+          .map((s) => s.id == value.id ? value : s).toList();
+      return _executedTask.students;
+    });
   }
 }

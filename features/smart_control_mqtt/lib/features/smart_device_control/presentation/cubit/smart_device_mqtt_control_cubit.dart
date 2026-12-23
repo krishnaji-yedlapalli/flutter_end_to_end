@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:app_core/core/data/network/app_failure.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mqtt_client/mqtt_client.dart';

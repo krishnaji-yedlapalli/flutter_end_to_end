@@ -1,0 +1,26 @@
+name: app_offline
+description: Reusable offline storage and synchronization for app features.
+publish_to: none
+
+environment:
+  sdk: ^3.6.0
+
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+  app_core:
+    path: ../core
+  sqflite:
+  sqflite_common_ffi:
+  path:
+  shared_preferences:
+  rxdart:
+  equatable:
+  archive:
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  mocktail:
