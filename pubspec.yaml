@@ -17,7 +17,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 2.7.0+15
+version: 2.8.0+16
 
 environment:
   sdk: ^3.6.0
@@ -39,6 +39,7 @@ workspace:
   - features/isolates_feature
   - features/smart_control_iot
   - features/smart_control_mqtt
+  - features/daily_tracker_feature
   - features/app_update_feature
 
 melos:
@@ -77,6 +78,8 @@ dependencies:
   # Assets are declared and maintained within each feature package's own pubspec.yaml.
   schools:
     path: features/schools
+  daily_tracker_feature:
+    path: features/daily_tracker_feature
 
   # Flutter launcher icons
   flutter_launcher_icons: ^0.13.1
