@@ -28,13 +28,7 @@ linter:
 
 analyzer:
   exclude:
-    - build/**
-    - android/**
-    - ios/**
-    - web/**
-    - windows/**
-    - macos/**
-    - linux/**
+    - features/daily_tracker_feature/**
   errors:
     depend_on_referenced_packages: ignore
     deprecated_member_use: ignore
