@@ -93,7 +93,7 @@ flutter_end_to_end/
 | Shortcuts | Keyboard shortcuts and actions examples. | — |
 | Isolates | `compute()`, spawned isolates, and long-running worker-isolate examples. | [README](features/isolates_feature/README.md) |
 | Feature Discovery | Guided onboarding overlays for the home and Schools screens. | [README](features/feature_discovery_module/README.md) |
-| Daily Tracker | Private daily-activity tracking module for the Raspberry Pi setup. | — |
+| Daily Tracker | Private profile-based routine and activity tracker, used on the Raspberry Pi touch display and other Flutter platforms. | [Feature README](features/daily_tracker_feature/README.md) (requires submodule access) |
 | Smart Control IoT | Raspberry Pi-based smart-device control with a local server. | [README](features/smart_control_iot/README.md) |
 | Smart Control MQTT | MQTT-based smart-device control and broker integration. | [README](features/smart_control_mqtt/README.md) |
 | 📲 App Update | Smart app update checks with OS compatibility and version comparison. | [README](features/app_update_feature/README.md) |
@@ -143,6 +143,8 @@ Contains firmware and shared code for the smart-home hardware devices used by th
 ### Daily Tracker (Private Sub-Repository)
 
 This public repository integrates **Daily Tracker** as a private git submodule at `features/daily_tracker_feature`. The submodule supports all platforms. I personally use it on a Raspberry Pi connected to a touch display with a stand, as shown in the recordings below. I use this setup to track my daily activities.
+
+The flow is sign in, select one person's profile under the account, define recurring reminders or action checklists, check in once for the day, and work through today's activities. The private package's [README](features/daily_tracker_feature/README.md) documents the intended behavior and current client flow. Its API is maintained in the separate private `daily_tracker-backend` repository, where reusable events and daily profile events are stored.
 
 Access to this sub-repository is restricted due to privacy and policy requirements. The public repo ships with a stub bridge in `lib/features/daily_tracker_stub/` so the app builds without the private package.
 

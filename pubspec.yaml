@@ -39,6 +39,7 @@ workspace:
   - features/isolates_feature
   - features/smart_control_iot
   - features/smart_control_mqtt
+  - features/daily_tracker_feature
   - features/app_update_feature
 
 melos:
@@ -77,6 +78,8 @@ dependencies:
   # Assets are declared and maintained within each feature package's own pubspec.yaml.
   schools:
     path: features/schools
+  daily_tracker_feature:
+    path: features/daily_tracker_feature
 
   # Flutter launcher icons
   flutter_launcher_icons: ^0.13.1
