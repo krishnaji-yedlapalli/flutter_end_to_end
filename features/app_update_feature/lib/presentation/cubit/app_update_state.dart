@@ -1,3 +1,4 @@
+import 'package:app_core/core/data/network/app_failure.dart';
 import 'package:equatable/equatable.dart';
 
 import '../../domain/entities/app_update_result.dart';
@@ -23,10 +24,10 @@ class AppUpdateChecked extends AppUpdateState {
 }
 
 class AppUpdateError extends AppUpdateState {
-  final String message;
+  final AppFailure failure;
 
-  const AppUpdateError(this.message);
+  const AppUpdateError(this.failure);
 
   @override
-  List<Object?> get props => [message];
+  List<Object?> get props => [failure];
 }

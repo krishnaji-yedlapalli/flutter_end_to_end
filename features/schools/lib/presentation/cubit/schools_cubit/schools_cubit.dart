@@ -1,5 +1,6 @@
 import 'package:app_core/analytics_exception_handler/error_presenter.dart';
 import 'package:app_core/core/data/network/app_failure.dart';
+import 'package:app_core/core/data/network/app_failure_mapper.dart';
 import 'package:app_core/core/routing/routing_exports.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -35,15 +36,17 @@ class SchoolsCubit extends Cubit<SchoolsState> {
     final uiModel = _uiMapper.convert([]);
     emit(SchoolsInfoInitial(uiModel));
 
-    var result = await _schoolUseCase.call();
+    try {
+      var result = await _schoolUseCase.call();
 
-    switch (result) {
-      case Right(value: final schoolEntities):
-        final uiModel = _uiMapper.convert(schoolEntities);
-
-        emit(SchoolsInfoLoaded(uiModel));
-      case Left(value: final errorDetails):
-        emit(SchoolDataError(errorDetails));
+      switch (result) {
+        case Right(value: final schoolEntities):
+          emit(SchoolsInfoLoaded(_uiMapper.convert(schoolEntities)));
+        case Left(value: final errorDetails):
+          emit(SchoolDataError(errorDetails));
+      }
+    } catch (e, st) {
+      emit(SchoolDataError(appFailureFrom(e, st)));
     }
   }
 
@@ -56,20 +59,25 @@ class SchoolsCubit extends Cubit<SchoolsState> {
 
     emit(const SchoolsInfoOverlayLoading(isLoading: true));
 
-    var result = await _schoolModifyUseCase.call(params, isCreateSchool);
+    try {
+      var result = await _schoolModifyUseCase.call(params, isCreateSchool);
 
-    emit(const SchoolsInfoOverlayLoading(isLoading: false));
+      emit(const SchoolsInfoOverlayLoading(isLoading: false));
 
-    switch (result) {
-      case Right(value: final schoolEntities):
-        _updateSchools(
-            prevUiModel: previousState.schoolsUiModel,
-            schoolEntities: schoolEntities);
+      switch (result) {
+        case Right(value: final schoolEntities):
+          _updateSchools(
+              prevUiModel: previousState.schoolsUiModel,
+              schoolEntities: schoolEntities);
 
-      case Left(value: final failure):
-        emit(previousState);
-        final context = NavigationKeys.navigatorKey.currentContext;
-        if (context != null) ErrorPresenter.presentToast(failure, context);
+        case Left(value: final failure):
+          emit(previousState);
+          _presentError(failure);
+      }
+    } catch (e, st) {
+      emit(const SchoolsInfoOverlayLoading(isLoading: false));
+      emit(previousState);
+      _presentError(appFailureFrom(e, st));
     }
   }
 
@@ -81,20 +89,30 @@ class SchoolsCubit extends Cubit<SchoolsState> {
 
     emit(const SchoolsInfoOverlayLoading(isLoading: true));
 
-    var result = await _deleteSchoolUseCase.call(schoolId);
-    emit(const SchoolsInfoOverlayLoading(isLoading: false));
+    try {
+      var result = await _deleteSchoolUseCase.call(schoolId);
+      emit(const SchoolsInfoOverlayLoading(isLoading: false));
 
-    switch (result) {
-      case Right(value: final schoolEntities):
-        _updateSchools(
-            prevUiModel: previousState.schoolsUiModel,
-            schoolEntities: schoolEntities);
+      switch (result) {
+        case Right(value: final schoolEntities):
+          _updateSchools(
+              prevUiModel: previousState.schoolsUiModel,
+              schoolEntities: schoolEntities);
 
-      case Left(value: final failure):
-        emit(previousState);
-        final context = NavigationKeys.navigatorKey.currentContext;
-        if (context != null) ErrorPresenter.presentToast(failure, context);
+        case Left(value: final failure):
+          emit(previousState);
+          _presentError(failure);
+      }
+    } catch (e, st) {
+      emit(const SchoolsInfoOverlayLoading(isLoading: false));
+      emit(previousState);
+      _presentError(appFailureFrom(e, st));
     }
+  }
+
+  void _presentError(AppFailure failure) {
+    final context = NavigationKeys.navigatorKey.currentContext;
+    if (context != null) ErrorPresenter.presentToast(failure, context);
   }
 
   void _updateSchools(

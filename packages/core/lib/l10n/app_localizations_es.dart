@@ -218,10 +218,17 @@ class AppLocalizationsEs extends AppLocalizations {
   String get errorUnauthorized => 'Debes iniciar sesión de nuevo';
 
   @override
+  String get errorForbidden => 'No tienes permiso para hacer esto';
+
+  @override
   String get errorNotFound => 'No se encontró el elemento solicitado';
 
   @override
   String get errorValidation => 'Comprueba la información e inténtalo de nuevo';
+
+  @override
+  String get errorConflict =>
+      'Este elemento ya fue modificado. Actualiza e inténtalo de nuevo';
 
   @override
   String get errorRateLimited => 'Demasiadas solicitudes. Inténtalo más tarde';
@@ -234,4 +241,8 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get errorCancelled => 'La solicitud se canceló';
+
+  @override
+  String get errorStaleState =>
+      'Este elemento ha cambiado. Actualiza e inténtalo de nuevo';
 }

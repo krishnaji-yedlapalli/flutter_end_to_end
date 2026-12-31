@@ -1,26 +1,28 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import '../constants/app_colors.dart';
 
 class NavigationThemes {
-  static NavigationRailThemeData navigationRailTheme() {
+  const NavigationThemes._();
+
+  static NavigationRailThemeData navigationRailTheme(ColorScheme colorScheme) {
     return NavigationRailThemeData(
+      backgroundColor: colorScheme.surface,
       elevation: 5,
       useIndicator: true,
-      indicatorColor: AppColors.orangeShade100,
+      indicatorColor: colorScheme.secondaryContainer,
       indicatorShape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(100),
       ),
-      selectedIconTheme: const IconThemeData(
-        color: AppColors.orange,
+      selectedIconTheme: IconThemeData(
+        color: colorScheme.onSecondaryContainer,
         weight: 100,
       ),
       selectedLabelTextStyle: GoogleFonts.robotoSlab(
-        color: AppColors.orangeShade500,
+        color: colorScheme.onSecondaryContainer,
         fontWeight: FontWeight.bold,
       ),
       unselectedLabelTextStyle: GoogleFonts.robotoSlab(
-        color: AppColors.greenShade500,
+        color: colorScheme.onSurfaceVariant,
       ),
     );
   }

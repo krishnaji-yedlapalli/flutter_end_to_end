@@ -149,10 +149,13 @@
   "errorNoInternet": "בדוק את החיבור לאינטרנט",
   "errorTimeout": "תם הזמן שהוקצב לבקשה",
   "errorUnauthorized": "עליך להיכנס שוב",
+  "errorForbidden": "אין לך הרשאה לבצע פעולה זו",
   "errorNotFound": "הפריט המבוקש לא נמצא",
   "errorValidation": "בדוק את המידע ונסה שוב",
+  "errorConflict": "פריט זה כבר שונה. רענן ונסה שוב",
   "errorRateLimited": "יותר מדי בקשות. נסה שוב מאוחר יותר",
   "errorServer": "השרת אינו זמין כרגע",
   "errorUnknown": "משהו השתבש",
-  "errorCancelled": "הבקשה בוטלה"
+  "errorCancelled": "הבקשה בוטלה",
+  "errorStaleState": "פריט זה השתנה. רענן ונסה שוב"
 }

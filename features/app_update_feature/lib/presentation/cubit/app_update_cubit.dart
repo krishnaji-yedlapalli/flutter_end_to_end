@@ -1,3 +1,4 @@
+import 'package:app_core/core/data/network/app_failure_mapper.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../domain/use_cases/check_app_update_use_case.dart';
@@ -13,8 +14,8 @@ class AppUpdateCubit extends Cubit<AppUpdateState> {
     try {
       final result = await _useCase();
       emit(AppUpdateChecked(result));
-    } catch (e) {
-      emit(AppUpdateError(e.toString()));
+    } catch (e, st) {
+      emit(AppUpdateError(appFailureFrom(e, st)));
     }
   }
 
@@ -29,8 +30,8 @@ class AppUpdateCubit extends Cubit<AppUpdateState> {
         appVersion: appVersion,
       );
       emit(AppUpdateChecked(result));
-    } catch (e) {
-      emit(AppUpdateError(e.toString()));
+    } catch (e, st) {
+      emit(AppUpdateError(appFailureFrom(e, st)));
     }
   }
 }

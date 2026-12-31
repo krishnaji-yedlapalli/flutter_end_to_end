@@ -1,6 +1,7 @@
 import 'package:app_core/core/utils/enums_type_def.dart';
 import 'package:feature_discovery_module/school_feature_discovery.dart';
 import 'package:flutter/material.dart';
+import 'package:schools/core/theme/schools_theme_extension.dart';
 import 'package:schools/presentation/pages/schools/widgets/schools_offline_actions.dart';
 import 'package:schools/presentation/ui_models/schools_ui_model.dart';
 import 'package:schools/shared/models/school_view_model.dart';
@@ -40,19 +41,21 @@ class SchoolsView extends StatelessWidget with HelperWidget {
         itemCount: schools.length,
         itemBuilder: (context, index) {
           var school = schools.elementAt(index);
+          final schoolsTheme = SchoolsThemeExtension.of(context);
           return ListTile(
             leading: const Icon(Icons.school),
             title: Text(school.schoolName),
             subtitle: RichText(
                 text: TextSpan(
-                    style: const TextStyle(color: Colors.black),
+                    style: TextStyle(
+                        color: Theme.of(context).colorScheme.onSurface),
                     children: [
                   TextSpan(
                       text: 'Country :',
                       style: Theme.of(context)
                           .textTheme
                           .bodyMedium
-                          ?.apply(color: Colors.blue)),
+                          ?.apply(color: schoolsTheme.editAction)),
                   TextSpan(text: school.country),
                 ])),
             trailing: Wrap(
@@ -60,12 +63,13 @@ class SchoolsView extends StatelessWidget with HelperWidget {
                 SchoolScreenFeatureDiscovery().aboutSchoolDiscovery(
                     type: SchoolDiscoverFeatureType.edit,
                     child: IconButton(
-                        icon: const Icon(Icons.edit, color: Colors.blue),
+                        icon: Icon(Icons.edit, color: schoolsTheme.editAction),
                         onPressed: () => onTap(school, SchoolActionType.edit))),
                 SchoolScreenFeatureDiscovery().aboutSchoolDiscovery(
                     type: SchoolDiscoverFeatureType.delete,
                     child: IconButton(
-                        icon: const Icon(Icons.delete, color: Colors.red),
+                        icon: Icon(Icons.delete,
+                            color: schoolsTheme.destructiveAction),
                         onPressed: () =>
                             onTap(school, SchoolActionType.delete)))
               ],

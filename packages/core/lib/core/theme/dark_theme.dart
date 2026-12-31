@@ -1,18 +1,13 @@
 import 'package:flutter/material.dart';
-import 'color_schemes.dart';
-import 'component_themes/app_bar_theme.dart';
-import 'component_themes/card_theme.dart';
-import 'component_themes/other_themes.dart';
+
+import 'app_theme_builder.dart';
 
 class DarkTheme {
-  static ThemeData themeData() {
-    return ThemeData(
-      brightness: Brightness.dark,
-      colorScheme: AppColorSchemes.darkColorScheme(),
-      cardTheme: CardThemes.darkCardTheme(),
-      appBarTheme: AppBarThemes.darkAppBarTheme(),
-      iconTheme: OtherThemes.iconTheme(),
-      useMaterial3: true,
-    );
-  }
+  const DarkTheme._();
+
+  /// [context] is retained for symmetry with [LightTheme.themeData]; responsive
+  /// scaling comes from `DeviceConfiguration` via
+  /// `ResponsiveThemeExtension.fromDevice`.
+  static ThemeData themeData(BuildContext context) =>
+      AppThemeBuilder.build(brightness: Brightness.dark);
 }

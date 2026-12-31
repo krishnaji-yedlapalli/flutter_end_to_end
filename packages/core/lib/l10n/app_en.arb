@@ -149,10 +149,13 @@
   "errorNoInternet": "Check your internet connection",
   "errorTimeout": "The request timed out",
   "errorUnauthorized": "You need to sign in again",
+  "errorForbidden": "You do not have permission to do this",
   "errorNotFound": "The requested item was not found",
   "errorValidation": "Check the information and try again",
+  "errorConflict": "This item was already changed. Refresh and try again",
   "errorRateLimited": "Too many requests. Try again later",
   "errorServer": "The server is temporarily unavailable",
   "errorUnknown": "Something went wrong",
-  "errorCancelled": "The request was cancelled"
+  "errorCancelled": "The request was cancelled",
+  "errorStaleState": "This item has changed. Please refresh and try again"
 }

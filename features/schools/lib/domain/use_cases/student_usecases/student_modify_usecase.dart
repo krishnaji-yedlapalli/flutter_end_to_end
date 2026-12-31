@@ -1,5 +1,4 @@
 import 'package:app_core/core/data/network/app_failure.dart';
-import 'package:app_core/core/data/network/app_failure_mapper.dart';
 import 'package:app_core/core/mixins/helper_methods.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:schools/domain/entities/student_entity.dart';
@@ -17,11 +16,7 @@ class StudentModifyUseCase {
 
   Future<Either<AppFailure, List<StudentEntity>>> call(
       StudentParams params, bool isCreate) async {
-    try {
-      return isCreate ? await createStudent(params) : await updateStudent(params);
-    } catch (e) {
-            return Left(appFailureFrom(e));
-    }
+    return isCreate ? await createStudent(params) : await updateStudent(params);
   }
 
   Future<Either<AppFailure, List<StudentEntity>>> createStudent(StudentParams params) async {

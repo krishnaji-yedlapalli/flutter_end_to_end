@@ -366,6 +366,12 @@ abstract class AppLocalizations {
   /// **'You need to sign in again'**
   String get errorUnauthorized;
 
+  /// No description provided for @errorForbidden.
+  ///
+  /// In en, this message translates to:
+  /// **'You do not have permission to do this'**
+  String get errorForbidden;
+
   /// No description provided for @errorNotFound.
   ///
   /// In en, this message translates to:
@@ -377,6 +383,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Check the information and try again'**
   String get errorValidation;
+
+  /// No description provided for @errorConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'This item was already changed. Refresh and try again'**
+  String get errorConflict;
 
   /// No description provided for @errorRateLimited.
   ///
@@ -401,6 +413,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The request was cancelled'**
   String get errorCancelled;
+
+  /// No description provided for @errorStaleState.
+  ///
+  /// In en, this message translates to:
+  /// **'This item has changed. Please refresh and try again'**
+  String get errorStaleState;
 }
 
 class _AppLocalizationsDelegate

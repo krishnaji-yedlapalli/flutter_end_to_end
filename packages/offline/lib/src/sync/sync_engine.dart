@@ -5,6 +5,7 @@ import 'package:app_core/core/data/network/app_failure.dart';
 import 'package:rxdart/rxdart.dart';
 
 import '../abstractions/connectivity_monitor.dart';
+import '../abstractions/offline_feature.dart';
 import '../abstractions/offline_logger.dart';
 import '../manager/offline_feature_registry.dart';
 import '../models/sync_operation.dart';
@@ -98,13 +99,29 @@ class SyncEngine {
         if (handler == null) continue;
         try {
           await handler.push(op);
-          if (_settings.state.deleteOfflineDataOnceSuccess &&
-              op.type == SyncOperationType.upsert) {
-            await feature?.onSynced?.call(op);
-          }
-          await _store.delete(op.id!);
+          await _markSynced(op, feature);
           succeeded++;
         } on AppFailure catch (error, stack) {
+          if (error.kind == AppFailureKind.conflict &&
+              op.type == SyncOperationType.upsert) {
+            // The remote already has this write (duplicate upsert): treat
+            // it as applied rather than retrying or failing.
+            await _markSynced(op, feature);
+            succeeded++;
+            continue;
+          }
+          if (error.kind == AppFailureKind.notFound) {
+            // The remote record/endpoint is gone: there is nothing left to
+            // retry against, so drop the queued operation and record the
+            // discard in Crashlytics for visibility.
+            await _store.delete(op.id!);
+            _logger.error(error, stack,
+                reason:
+                    'Dropped missing ${op.type.name} for ${op.featureId}:'
+                    '${op.entity} (404)');
+            succeeded++;
+            continue;
+          }
           if (!error.isRemoteUnavailable) {
             await _store.markFailed(op.id!, op.attempts + 1, error.toString());
             _logger.error(error, stack, reason: 'Permanent sync failure');
@@ -137,6 +154,17 @@ class SyncEngine {
     } finally {
       _status.add(const SyncIdle());
     }
+  }
+
+  /// Shared success path for a queued operation that has been applied on
+  /// the remote: run the feature's [OfflineFeature.onSynced] hook (for
+  /// upserts, when enabled) and remove the operation from the queue.
+  Future<void> _markSynced(SyncOperation op, OfflineFeature? feature) async {
+    if (_settings.state.deleteOfflineDataOnceSuccess &&
+        op.type == SyncOperationType.upsert) {
+      await feature?.onSynced?.call(op);
+    }
+    await _store.delete(op.id!);
   }
 
   Duration _backoff(int attempts) {

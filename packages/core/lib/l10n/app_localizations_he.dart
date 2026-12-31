@@ -215,10 +215,16 @@ class AppLocalizationsHe extends AppLocalizations {
   String get errorUnauthorized => 'עליך להיכנס שוב';
 
   @override
+  String get errorForbidden => 'אין לך הרשאה לבצע פעולה זו';
+
+  @override
   String get errorNotFound => 'הפריט המבוקש לא נמצא';
 
   @override
   String get errorValidation => 'בדוק את המידע ונסה שוב';
+
+  @override
+  String get errorConflict => 'פריט זה כבר שונה. רענן ונסה שוב';
 
   @override
   String get errorRateLimited => 'יותר מדי בקשות. נסה שוב מאוחר יותר';
@@ -231,4 +237,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get errorCancelled => 'הבקשה בוטלה';
+
+  @override
+  String get errorStaleState => 'פריט זה השתנה. רענן ונסה שוב';
 }

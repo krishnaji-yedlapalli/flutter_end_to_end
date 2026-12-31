@@ -4,6 +4,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:schools/core/theme/schools_theme_extension.dart';
 import 'package:schools/presentation/cubit/school_details_bloc/school_details_bloc.dart';
 import 'package:schools/presentation/cubit/students_bloc/students_bloc.dart';
 import 'package:schools/presentation/screens/school_details/add_update_school_details.dart';
@@ -181,10 +182,8 @@ class _SchoolDetailsState extends State<SchoolDetails>
               _buildViewStudentsBtn(schoolDetails.id),
             if (!context.watch<StudentsBloc>().viewAllStudents)
               Text('Students :',
-                  style: Theme.of(context)
-                      .textTheme
-                      .headlineMedium
-                      ?.apply(color: Colors.orange))
+                  style: Theme.of(context).textTheme.headlineMedium?.apply(
+                      color: SchoolsThemeExtension.of(context).sectionHeading))
           ],
         ).screenPadding()),
         SliverToBoxAdapter(
@@ -248,7 +247,8 @@ class _SchoolDetailsState extends State<SchoolDetails>
               title: Text(student.studentName),
               subtitle: Text(student.standard),
               trailing: IconButton(
-                  icon: const Icon(Icons.edit, color: Colors.blue),
+                  icon: Icon(Icons.edit,
+                      color: SchoolsThemeExtension.of(context).editAction),
                   onPressed: () => onTapOfCreateUpdate(student)),
               onTap: () => onTapOfViewStudents(student.id, widget.schoolId),
             );

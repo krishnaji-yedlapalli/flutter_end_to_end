@@ -177,10 +177,14 @@ https://github.com/user-attachments/assets/bf434daa-6be8-45d6-b5e0-6d539acd9420
 ---
 
 ### 🎨Theme:
-   * In this application Material 3 themeing was implemented, in this appliacation can find different type of material components.
-   * Implemented light and dark theme modes, these modes changes based on the system configurations as well.
+   * Material 3 theming with light and dark modes, which also follow the system configuration.
+   * Light and dark are built by a **single code path** (`AppThemeBuilder`): one `Brightness` in, one fully-specified `ThemeData` out. Every component theme — app bar, buttons, cards, navigation rail, data table, dialogs, snackbars, banners, dropdowns — derives its colors from the active `ColorScheme`, so the two modes stay at parity by construction.
+   * Colors are generated from the active flavor's seed color using the `fidelity` scheme variant, with `primary` pinned to the exact brand color and its foreground chosen for highest WCAG contrast.
+   * Typography scales with device resolution through a `ThemeExtension`, registered on both themes so the scale that sizes the text is the one widgets read back.
+   * Individual feature packages can contribute their own design tokens to their own subtree via `FeatureThemeModule`, registered centrally by the host — the Schools module is the reference implementation.
+   * See [`packages/core/README.md`](packages/core/README.md#theming) for the full breakdown.
    * For more information follow below links
-   
+
    > **Medium post:** https://medium.com/@krishnajiyedlapalli60/creating-custom-theme-in-flutter-with-material-3-70e524a126d0  
    > **Web Reference:** https://flutter-end-to-end.web.app/#/home
 

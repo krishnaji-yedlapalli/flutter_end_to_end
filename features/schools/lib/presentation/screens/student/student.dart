@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:schools/core/theme/schools_theme_extension.dart';
 import 'package:schools/presentation/cubit/students_bloc/students_bloc.dart';
 import 'package:schools/shared/models/student_view_model.dart';
 import 'package:ui_kit/exception.dart';
@@ -60,13 +61,14 @@ class _ChildListState extends State<Student> with HelperWidget, Loaders {
   }
 
   Widget _buildStudentDetails(StudentViewModel student) {
+    final schoolsTheme = SchoolsThemeExtension.of(context);
     return Column(
       children: [
         Text('Student Details :',
             style: Theme.of(context)
                 .textTheme
                 .headlineSmall
-                ?.apply(color: Colors.orange)),
+                ?.apply(color: schoolsTheme.sectionHeading)),
         _buildStudent(student),
         Padding(
           padding: const EdgeInsets.all(8.0),
@@ -74,7 +76,9 @@ class _ChildListState extends State<Student> with HelperWidget, Loaders {
               onPressed: deleteStudent,
               icon: const Icon(Icons.delete),
               label: const Text('Delete Student'),
-              style: ElevatedButton.styleFrom(backgroundColor: Colors.red)),
+              style: ElevatedButton.styleFrom(
+                  backgroundColor: schoolsTheme.destructiveAction,
+                  foregroundColor: Theme.of(context).colorScheme.onError)),
         )
       ],
     ).screenPadding();

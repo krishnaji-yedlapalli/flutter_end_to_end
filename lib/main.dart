@@ -31,6 +31,7 @@ import 'package:provider/provider.dart';
 import 'package:sample_latest/core/network/default_network_client.dart';
 import 'package:sample_latest/core/offline/offline_injection_module.dart';
 import 'package:sample_latest/core/routing/routing.dart';
+import 'package:sample_latest/core/theme/feature_themes.dart';
 import 'package:schools/data/offline/schools_offline_module.dart';
 import 'package:ui_kit/presentation/provider/common_provider.dart';
 
@@ -307,10 +308,16 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                             textScaler:
                                 TextScaler.linear(data.textScaler.scale(1)),
                           ),
-                          child: child ?? Container());
+                          // Publishes per-feature theme contributions below the
+                          // app theme and above all route content, so a feature
+                          // shell can resolve its own module.
+                          child: FeatureThemeProvider(
+                            modules: featureThemes,
+                            child: child ?? Container(),
+                          ));
                     },
                     theme: CustomTheme.lightThemeData(context),
-                    darkTheme: CustomTheme.darkThemeData(),
+                    darkTheme: CustomTheme.darkThemeData(context),
                     themeMode: context.watch<CommonProvider>().themeModeType,
                     routerConfig: Routing.router,
                   ),
