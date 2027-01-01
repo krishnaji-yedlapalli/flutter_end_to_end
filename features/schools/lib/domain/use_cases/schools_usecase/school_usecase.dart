@@ -1,5 +1,4 @@
 import 'package:app_core/core/data/network/app_failure.dart';
-import 'package:app_core/core/data/network/app_failure_mapper.dart';
 import 'package:fpdart/fpdart.dart';
 
 import '../../../shared/models/school_executed_task_model.dart';
@@ -14,14 +13,10 @@ class SchoolsUseCase {
   final SchoolExecutedTaskFlow _executedTask;
 
   Future<Either<AppFailure, List<SchoolEntity>>> call() async {
-    try {
-      var schools = await _repository.fetchSchools();
-      return schools.map((value) {
-        _executedTask.schools = value;
-        return value;
-      });
-    } catch (e) {
-      return Left(appFailureFrom(e));
-    }
+    var schools = await _repository.fetchSchools();
+    return schools.map((value) {
+      _executedTask.schools = value;
+      return value;
+    });
   }
 }

@@ -218,10 +218,17 @@ class AppLocalizationsHi extends AppLocalizations {
   String get errorUnauthorized => 'आपको फिर से साइन इन करना होगा';
 
   @override
+  String get errorForbidden => 'आपको यह करने की अनुमति नहीं है';
+
+  @override
   String get errorNotFound => 'अनुरोधित आइटम नहीं मिला';
 
   @override
   String get errorValidation => 'जानकारी जांचें और फिर प्रयास करें';
+
+  @override
+  String get errorConflict =>
+      'यह आइटम पहले ही बदल दिया गया है। रीफ़्रेश करें और फिर से प्रयास करें';
 
   @override
   String get errorRateLimited => 'बहुत अधिक अनुरोध। बाद में प्रयास करें';
@@ -234,4 +241,8 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get errorCancelled => 'अनुरोध रद्द कर दिया गया';
+
+  @override
+  String get errorStaleState =>
+      'यह आइटम बदल गया है। कृपया रीफ़्रेश करें और फिर से प्रयास करें';
 }

@@ -149,10 +149,13 @@
   "errorNoInternet": "Comprueba tu conexión a Internet",
   "errorTimeout": "La solicitud agotó el tiempo de espera",
   "errorUnauthorized": "Debes iniciar sesión de nuevo",
+  "errorForbidden": "No tienes permiso para hacer esto",
   "errorNotFound": "No se encontró el elemento solicitado",
   "errorValidation": "Comprueba la información e inténtalo de nuevo",
+  "errorConflict": "Este elemento ya fue modificado. Actualiza e inténtalo de nuevo",
   "errorRateLimited": "Demasiadas solicitudes. Inténtalo más tarde",
   "errorServer": "El servidor no está disponible temporalmente",
   "errorUnknown": "Algo salió mal",
-  "errorCancelled": "La solicitud se canceló"
+  "errorCancelled": "La solicitud se canceló",
+  "errorStaleState": "Este elemento ha cambiado. Actualiza e inténtalo de nuevo"
 }

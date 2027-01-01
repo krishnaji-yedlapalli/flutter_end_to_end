@@ -20,5 +20,11 @@ dependencies:
   url_launcher:
   device_info_plus:
 
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  mocktail:
+  bloc_test:
+
 flutter:
   uses-material-design: true

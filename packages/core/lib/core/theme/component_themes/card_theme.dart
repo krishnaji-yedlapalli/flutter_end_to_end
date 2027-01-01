@@ -1,20 +1,17 @@
 import 'package:flutter/material.dart';
-import '../constants/app_colors.dart';
 
 class CardThemes {
-  static CardThemeData lightCardTheme() {
-    return CardThemeData(
-      color: AppColors.lightBackground,
-      margin: const EdgeInsets.all(16),
-      shadowColor: Colors.greenAccent,
-      elevation: 5,
-      surfaceTintColor: AppColors.secondary,
-    );
-  }
+  const CardThemes._();
 
-  static CardThemeData darkCardTheme() {
-    return const CardThemeData(
-      margin: EdgeInsets.all(16),
+  static const EdgeInsets _margin = EdgeInsets.all(16);
+
+  /// Single brightness-aware card theme.
+  static CardThemeData cardTheme(ColorScheme colorScheme) {
+    return CardThemeData(
+      color: colorScheme.surfaceContainerLow,
+      margin: _margin,
+      shadowColor: colorScheme.shadow,
+      surfaceTintColor: colorScheme.surfaceTint,
       elevation: 5,
     );
   }

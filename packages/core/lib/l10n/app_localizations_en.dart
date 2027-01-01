@@ -218,10 +218,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorUnauthorized => 'You need to sign in again';
 
   @override
+  String get errorForbidden => 'You do not have permission to do this';
+
+  @override
   String get errorNotFound => 'The requested item was not found';
 
   @override
   String get errorValidation => 'Check the information and try again';
+
+  @override
+  String get errorConflict =>
+      'This item was already changed. Refresh and try again';
 
   @override
   String get errorRateLimited => 'Too many requests. Try again later';
@@ -234,4 +241,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorCancelled => 'The request was cancelled';
+
+  @override
+  String get errorStaleState =>
+      'This item has changed. Please refresh and try again';
 }

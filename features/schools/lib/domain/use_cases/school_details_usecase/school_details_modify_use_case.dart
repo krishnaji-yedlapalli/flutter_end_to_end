@@ -1,5 +1,4 @@
 import 'package:app_core/core/data/network/app_failure.dart';
-import 'package:app_core/core/data/network/app_failure_mapper.dart';
 import 'package:fpdart/fpdart.dart';
 
 import '../../../shared/models/school_executed_task_model.dart';
@@ -16,41 +15,37 @@ class SchoolDetailsModifyUseCase {
 
   Future<Either<AppFailure, SchoolDetailsEntity>> call(
       SchoolDetailsParams params) async {
-    try {
-      SchoolDetailsEntity? schoolDetailsEntity =
-          _executedTaskFlow.schoolDetailsEntity;
+    SchoolDetailsEntity? schoolDetailsEntity =
+        _executedTaskFlow.schoolDetailsEntity;
 
-      if (schoolDetailsEntity != null) {
-        schoolDetailsEntity = schoolDetailsEntity.copyWith(
-            schoolName: params.schoolName,
-            country: params.country,
-            location: params.location,
-            image: params.image,
-            studentCount: params.studentCount,
-            employeeCount: params.employeeCount,
-            hostelAvailability: params.hostelAvailability,
-            updatedDate: DateTime.now().millisecondsSinceEpoch);
-      } else {
-        schoolDetailsEntity = SchoolDetailsEntity(
-            id: params.schoolId,
-            schoolName: params.schoolName,
-            country: params.country,
-            location: params.location,
-            image: params.image,
-            studentCount: params.studentCount,
-            employeeCount: params.employeeCount,
-            hostelAvailability: params.hostelAvailability,
-            createdDate: DateTime.now().millisecondsSinceEpoch);
-      }
-
-      var schoolDetails =
-          await _repository.addOrEditSchoolDetails(schoolDetailsEntity);
-      return schoolDetails.map((value) {
-        _executedTaskFlow.schoolDetailsEntity = value;
-        return value;
-      });
-    } catch (e) {
-            return Left(appFailureFrom(e));
+    if (schoolDetailsEntity != null) {
+      schoolDetailsEntity = schoolDetailsEntity.copyWith(
+          schoolName: params.schoolName,
+          country: params.country,
+          location: params.location,
+          image: params.image,
+          studentCount: params.studentCount,
+          employeeCount: params.employeeCount,
+          hostelAvailability: params.hostelAvailability,
+          updatedDate: DateTime.now().millisecondsSinceEpoch);
+    } else {
+      schoolDetailsEntity = SchoolDetailsEntity(
+          id: params.schoolId,
+          schoolName: params.schoolName,
+          country: params.country,
+          location: params.location,
+          image: params.image,
+          studentCount: params.studentCount,
+          employeeCount: params.employeeCount,
+          hostelAvailability: params.hostelAvailability,
+          createdDate: DateTime.now().millisecondsSinceEpoch);
     }
+
+    var schoolDetails =
+        await _repository.addOrEditSchoolDetails(schoolDetailsEntity);
+    return schoolDetails.map((value) {
+      _executedTaskFlow.schoolDetailsEntity = value;
+      return value;
+    });
   }
 }

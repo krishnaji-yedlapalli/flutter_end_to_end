@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:app_core/analytics_exception_handler/error_presenter.dart';
 import 'package:app_core/core/firebase/config/remote_config_keys.dart';
 import 'package:app_core/core/firebase/services/firebase_remote_config_service.dart';
 import 'package:flutter/foundation.dart';
@@ -274,7 +275,9 @@ class _AppUpdateDemoPageState extends State<AppUpdateDemoPage> {
       }
     } else if (state is AppUpdateError) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error: ${state.message}')),
+        SnackBar(
+            content: Text(
+                'Error: ${ErrorPresenter.message(state.failure, context)}')),
       );
     }
   }

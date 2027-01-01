@@ -7,7 +7,7 @@ import 'package:ui_kit/widgets/responsive_widgets/widgets.dart';
 
 mixin CustomDialogs {
   void adaptiveDialog(BuildContext context, Widget content,
-      {bool useRootNavigator = true}) {
+      {bool useRootNavigator = true, bool scrollable = true}) {
     showAdaptiveDialog(
         context: context,
         useRootNavigator: useRootNavigator,
@@ -19,7 +19,7 @@ mixin CustomDialogs {
                 : DeviceConfiguration.isTabResolution
                     ? MediaQuery.of(context).size.width / 2
                     : MediaQuery.of(context).size.width / 3,
-            child: SingleChildScrollView(child: content),
+            child: scrollable ? SingleChildScrollView(child: content) : content,
           ));
         });
   }

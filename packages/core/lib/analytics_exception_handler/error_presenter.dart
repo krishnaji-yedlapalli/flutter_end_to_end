@@ -10,11 +10,14 @@ class ErrorPresenter {
       AppFailureKind.noInternet => l10n.errorNoInternet,
       AppFailureKind.timeout => l10n.errorTimeout,
       AppFailureKind.unauthorized => l10n.errorUnauthorized,
+      AppFailureKind.forbidden => l10n.errorForbidden,
       AppFailureKind.notFound => l10n.errorNotFound,
       AppFailureKind.validationError => l10n.errorValidation,
+      AppFailureKind.conflict => l10n.errorConflict,
       AppFailureKind.rateLimited => l10n.errorRateLimited,
       AppFailureKind.serverError || AppFailureKind.serviceUnavailable => l10n.errorServer,
       AppFailureKind.cancelled => l10n.errorCancelled,
+      AppFailureKind.staleState => l10n.errorStaleState,
       AppFailureKind.unknown => l10n.errorUnknown,
     };
   }

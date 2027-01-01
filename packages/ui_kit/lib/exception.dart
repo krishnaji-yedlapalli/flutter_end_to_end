@@ -13,7 +13,9 @@ class ExceptionView extends StatelessWidget {
   Widget build(BuildContext context) {
     final image = switch (failure.kind) {
       AppFailureKind.noInternet => 'asset/exception_error/no_internet.png',
-      AppFailureKind.unauthorized => 'asset/exception_error/no_access.png',
+      AppFailureKind.unauthorized ||
+      AppFailureKind.forbidden =>
+        'asset/exception_error/no_access.png',
       AppFailureKind.timeout => 'asset/exception_error/timeout.png',
       _ => 'asset/exception_error/something_went_wrong.png',
     };

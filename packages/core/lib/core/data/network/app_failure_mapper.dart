@@ -5,9 +5,12 @@ import 'package:dio/dio.dart';
 AppFailure mapStatusCodeToAppFailure(int statusCode, {Object? cause}) {
   final kind = switch (statusCode) {
     400 => AppFailureKind.validationError,
-    401 || 403 => AppFailureKind.unauthorized,
+    401 => AppFailureKind.unauthorized,
+    403 => AppFailureKind.forbidden,
     404 => AppFailureKind.notFound,
     408 => AppFailureKind.timeout,
+    409 => AppFailureKind.conflict,
+    422 => AppFailureKind.validationError,
     429 => AppFailureKind.rateLimited,
     500 => AppFailureKind.serverError,
     502 || 503 || 504 => AppFailureKind.serviceUnavailable,
@@ -20,7 +23,20 @@ AppFailure mapStatusCodeToAppFailure(int statusCode, {Object? cause}) {
       kind: kind,
       statusCode: statusCode,
       messageKey: 'error.${kind.name}',
-      cause: cause);
+      cause: cause,
+      retryAfter: _retryAfterFrom(statusCode, cause));
+}
+
+/// Parses the `Retry-After` header for 429/503 responses. Only the
+/// seconds form is supported (e.g. `Retry-After: 30`); the HTTP-date
+/// form is ignored.
+Duration? _retryAfterFrom(int statusCode, Object? cause) {
+  if (statusCode != 429 && statusCode != 503) return null;
+  if (cause is! DioException) return null;
+  final value = cause.response?.headers.value('retry-after');
+  if (value == null) return null;
+  final seconds = int.tryParse(value.trim());
+  return seconds == null ? null : Duration(seconds: seconds);
 }
 
 AppFailure mapDioExceptionToAppFailure(DioException error) {
@@ -47,10 +63,17 @@ AppFailure mapDioExceptionToAppFailure(DioException error) {
       isCancellation: kind == AppFailureKind.cancelled);
 }
 
-AppFailure appFailureFrom(Object error) {
+AppFailure appFailureFrom(Object error, [StackTrace? stackTrace]) {
   if (error is AppFailure) return error;
   if (error is DioException) return mapDioExceptionToAppFailure(error);
-  ReportError.errorLog(error);
+  if (error is StateError) {
+    ReportError.errorLog(error, stackTrace);
+    return AppFailure(
+        kind: AppFailureKind.staleState,
+        messageKey: 'error.staleState',
+        cause: error);
+  }
+  ReportError.errorLog(error, stackTrace);
   return AppFailure(kind: AppFailureKind.unknown,
     messageKey: 'error.unknown', cause: error);
 }

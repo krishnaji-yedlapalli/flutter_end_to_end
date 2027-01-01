@@ -18,15 +18,13 @@ class NetworkClientImpl implements NetworkClient {
   final Dio _dio;
   final BaseUrlStrategy _urlStrategy;
   CancelToken _globalCancelToken;
-  final List<Interceptor> _interceptors;
 
   NetworkClientImpl({
     required Dio dio,
     required BaseUrlStrategy urlStrategy,
   })  : _dio = dio,
         _urlStrategy = urlStrategy,
-        _globalCancelToken = CancelToken(),
-        _interceptors = List.unmodifiable(dio.interceptors);
+        _globalCancelToken = CancelToken();
 
   @override
   Future<Either<AppFailure, NetworkResponse<T>>> makeRequest<T>({
@@ -102,38 +100,6 @@ class NetworkClientImpl implements NetworkClient {
       return Left(AppFailure(
           kind: AppFailureKind.unknown, messageKey: 'error.unknown', cause: e));
     }
-  }
-
-  @override
-  NetworkClient createJourneyClient({
-    String? baseUrl,
-    BaseUrlStrategy? urlStrategy,
-    List<Interceptor> additionalInterceptors = const [],
-    Map<Type, Interceptor> overrideInterceptors = const {},
-    Set<Type> excludeInterceptorTypes = const {},
-  }) {
-    final journeyDio = Dio(_dio.options.copyWith(
-      baseUrl: baseUrl ?? _dio.options.baseUrl,
-    ));
-
-    // Build pipeline: skip excluded, apply overrides, then append additional
-    for (final interceptor in _interceptors) {
-      final overrideType = interceptor.runtimeType;
-      if (excludeInterceptorTypes.contains(overrideType)) {
-        continue;
-      }
-      if (overrideInterceptors.containsKey(overrideType)) {
-        journeyDio.interceptors.add(overrideInterceptors[overrideType]!);
-      } else {
-        journeyDio.interceptors.add(interceptor);
-      }
-    }
-    journeyDio.interceptors.addAll(additionalInterceptors);
-
-    return NetworkClientImpl(
-      dio: journeyDio,
-      urlStrategy: urlStrategy ?? _urlStrategy,
-    );
   }
 
   @override

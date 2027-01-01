@@ -1,35 +1,37 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import '../constants/app_colors.dart';
 
 class DataTableThemes {
-  static DataTableThemeData dataTableTheme() {
+  const DataTableThemes._();
+
+  static DataTableThemeData dataTableTheme(ColorScheme colorScheme) {
     return DataTableThemeData(
       decoration: BoxDecoration(
-        color: AppColors.greyWithOpacity,
+        color: colorScheme.surfaceContainerHighest,
         borderRadius: const BorderRadius.all(Radius.circular(10)),
       ),
       dataRowColor: WidgetStateProperty.resolveWith((states) {
-        if (states.contains(WidgetState.hovered)) {
-          return AppColors.primary;
-        } else {
-          return AppColors.secondary;
+        if (states.contains(WidgetState.disabled)) {
+          return colorScheme.surfaceContainerLowest;
         }
+        if (states.contains(WidgetState.hovered)) {
+          return colorScheme.surfaceContainerHigh;
+        }
+        return colorScheme.surface;
       }),
-      headingTextStyle: GoogleFonts.aBeeZee(
-        fontWeight: FontWeight.bold,
-        color: AppColors.black,
-      ),
-      dataTextStyle: GoogleFonts.abhayaLibre(
-        color: AppColors.black,
-      ),
       headingRowColor: WidgetStateProperty.resolveWith((states) {
         if (states.contains(WidgetState.hovered)) {
-          return AppColors.primary;
-        } else {
-          return AppColors.blueAccentWithOpacity;
+          return colorScheme.primary;
         }
+        return colorScheme.primaryContainer;
       }),
+      dataTextStyle: GoogleFonts.abhayaLibre(
+        color: colorScheme.onSurface,
+      ),
+      headingTextStyle: GoogleFonts.aBeeZee(
+        fontWeight: FontWeight.bold,
+        color: colorScheme.onPrimaryContainer,
+      ),
     );
   }
 }

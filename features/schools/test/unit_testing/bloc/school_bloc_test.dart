@@ -3,6 +3,8 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:schools/domain/entities/entities.dart';
+import 'package:schools/domain/repository/repository.dart';
 import 'package:schools/domain/use_cases/use_cases.dart';
 import 'package:schools/presentation/cubit/school_details_bloc/school_details_bloc.dart';
 import 'package:schools/presentation/cubit/school_details_bloc/schools_details_state.dart';
@@ -11,7 +13,11 @@ import 'package:schools/presentation/cubit/students_bloc/students_bloc.dart';
 import 'package:schools/presentation/cubit/students_bloc/students_state.dart'
     as students;
 import 'package:schools/presentation/ui_mappers/schools_ui_mapper.dart';
+import 'package:schools/presentation/ui_models/schools_ui_model.dart';
+import 'package:schools/shared/models/school_executed_task_model.dart';
+import 'package:schools/shared/models/school_view_model.dart';
 import 'package:schools/shared/params/school_params.dart';
+import 'package:schools/shared/params/student_params.dart';
 
 import '../../mock_data/school/school_mock_data.dart';
 
@@ -36,13 +42,28 @@ class MockDeleteStudentUseCase extends Mock implements DeleteStudentUseCase {}
 
 class MockStudentsBloc extends Mock implements StudentsBloc {}
 
+class MockSchoolRepository extends Mock implements SchoolRepository {}
+
 class FakeSchoolParams extends Fake implements SchoolParams {}
+
+class FakeStudentParams extends Fake implements StudentParams {}
+
+class ThrowingSchoolsUiMapper implements SchoolsUiMapper {
+  @override
+  SchoolsUiModel convert(List<SchoolEntity> schools) =>
+      throw StateError('Bad state: No element');
+
+  @override
+  List<SchoolViewModel> mapToSchoolViewModels(List<SchoolEntity> schools) =>
+      throw StateError('Bad state: No element');
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUpAll(() {
     registerFallbackValue(FakeSchoolParams());
+    registerFallbackValue(FakeStudentParams());
   });
 
   group('SchoolsCubit', () {
@@ -148,6 +169,63 @@ void main() {
         isA<SchoolsInfoLoaded>(),
       ],
     );
+
+    blocTest<SchoolsCubit, SchoolsState>(
+      'createOrUpdateSchool emits error when UI mapping throws after success',
+      build: () => SchoolsCubit(
+        schoolsUseCase: mockSchoolsUseCase,
+        schoolModifyUseCase: mockSchoolModifyUseCase,
+        deleteSchoolUsecase: mockDeleteSchoolUseCase,
+        uiMapper: ThrowingSchoolsUiMapper(),
+      ),
+      seed: () => SchoolsInfoLoaded(
+          const SchoolsUiModel(header: '', filterByLabel: '', searchLabel: '', schools: [])),
+      setUp: () {
+        when(() => mockSchoolModifyUseCase.call(any(), any()))
+            .thenAnswer((_) async => Right(SchoolMockData.schoolEntities));
+      },
+      act: (cubit) => cubit.createOrUpdateSchool(
+          SchoolParams('NewSchool', 'India', 'Delhi', null),
+          isCreateSchool: true),
+      expect: () => [
+        isA<SchoolsInfoOverlayLoading>(),
+        isA<SchoolsInfoOverlayLoading>(),
+        isA<SchoolsInfoLoaded>(),
+      ],
+      verify: (cubit) {
+        final state = cubit.state;
+        expect(state, isA<SchoolsInfoLoaded>());
+        expect((state as SchoolsInfoLoaded).schoolsUiModel.schools, isEmpty);
+      },
+    );
+
+    blocTest<SchoolsCubit, SchoolsState>(
+      'createOrUpdateSchool rolls back to previous state when cached school is missing',
+      build: () => SchoolsCubit(
+        schoolsUseCase: mockSchoolsUseCase,
+        schoolModifyUseCase:
+            SchoolModifyUseCase(MockSchoolRepository(), SchoolExecutedTaskFlow()),
+        deleteSchoolUsecase: mockDeleteSchoolUseCase,
+        uiMapper: uiMapper,
+      ),
+      seed: () =>
+          SchoolsInfoLoaded(uiMapper.convert(SchoolMockData.schoolEntities)),
+      act: (cubit) => cubit.createOrUpdateSchool(
+          SchoolParams('Updated', 'India', 'Delhi', 'missing-id'),
+          isCreateSchool: false),
+      expect: () => [
+        isA<SchoolsInfoOverlayLoading>(),
+        isA<SchoolsInfoOverlayLoading>(),
+        isA<SchoolsInfoLoaded>(),
+      ],
+      verify: (cubit) {
+        final state = cubit.state as SchoolsInfoLoaded;
+        expect(
+          state.schoolsUiModel.schools.map((s) => s.id),
+          SchoolMockData.schoolEntities.map((s) => s.id),
+        );
+      },
+    );
   });
 
   group('SchoolDetailsBloc', () {
@@ -204,6 +282,24 @@ void main() {
         isA<SchoolDetailsInitialLoading>(),
         isA<SchoolDetailsDataError>(),
       ],
+    );
+
+    blocTest<SchoolDetailsBloc, SchoolDetailsState>(
+      'loadSchoolDetails emits error when use case throws unexpectedly',
+      build: buildBloc,
+      setUp: () {
+        when(() => mockSchoolDetailsUseCase.call('123'))
+            .thenThrow(StateError('Bad state: No element'));
+      },
+      act: (bloc) => bloc.loadSchoolDetails('123'),
+      expect: () => [
+        isA<SchoolDetailsInitialLoading>(),
+        isA<SchoolDetailsDataError>(),
+      ],
+      verify: (bloc) {
+        final state = bloc.state as SchoolDetailsDataError;
+        expect(state.errorStateType.kind, AppFailureKind.staleState);
+      },
     );
   });
 
@@ -292,6 +388,18 @@ void main() {
         isA<students.StudentsInfoLoading>(),
         isA<students.StudentInfoLoaded>(),
       ],
+    );
+
+    blocTest<StudentsBloc, students.StudentsState>(
+      'createOrEditStudent presents error instead of crashing when use case throws unexpectedly',
+      build: buildBloc,
+      setUp: () {
+        when(() => mockStudentModifyUseCase.call(any(), any()))
+            .thenThrow(StateError('Bad state: No element'));
+      },
+      act: (bloc) => bloc.createOrEditStudent(
+          StudentParams('missing-id', '123', 'John', 'Texas', 'LKG')),
+      expect: () => [],
     );
   });
 }
